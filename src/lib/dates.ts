@@ -46,3 +46,21 @@ export function relativeLabel(d: Date, now: Date): string {
   const m = Math.round(n / 30.4)
   return `in ${m} month${m > 1 ? 's' : ''}`
 }
+
+/** "Oct 12" */
+export const fmtShort = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+/** "Mon, Oct 12" */
+export const fmtDay = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+/** "Oct 2026" */
+export const fmtMonthYear = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+/** "October" */
+export const fmtMonth = (d: Date) => d.toLocaleDateString('en-US', { month: 'long' })
+/** "Tomorrow", "3 days", "2 months" (no "in"). */
+export function shortCountdown(d: Date, now: Date): string {
+  const n = daysBetween(now, d)
+  if (n === 0) return 'Today'
+  if (n === 1) return 'Tomorrow'
+  if (n < 45) return `${n} days`
+  const m = Math.round(n / 30.4)
+  return `${m} month${m > 1 ? 's' : ''}`
+}
