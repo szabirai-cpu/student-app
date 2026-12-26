@@ -1,0 +1,8 @@
+# Minimal Supabase CLI config for the reminder server.
+project_id = "subwise"
+
+[functions.sync-reminders]
+verify_jwt = false
+
+[functions.send-due]
+verify_jwt = false

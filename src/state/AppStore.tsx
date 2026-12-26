@@ -1,6 +1,7 @@
 // App-wide state, loaded from and saved to the on-device database.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { db, requestPersistentStorage } from '../lib/db'
+import { forgetDevice } from '../lib/push'
 import { today } from '../lib/dates'
 import { formatMoney, type Currency } from '../lib/money'
 import { demoState, freshState, type AppState, type OnboardingAnswers, type Settings } from '../lib/state'
@@ -69,7 +70,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const saveSub = useCallback((s: Subscription) => update((st) => ({ ...st, subs: st.subs.some((x) => x.id === s.id) ? st.subs.map((x) => (x.id === s.id ? s : x)) : [...st.subs, s] })), [update])
   const deleteSub = useCallback((id: string) => update((st) => ({ ...st, subs: st.subs.filter((x) => x.id !== id) })), [update])
   const updateSettings = useCallback((patch: Partial<Settings>) => update((st) => ({ ...st, settings: { ...st.settings, ...patch } })), [update])
-  const deleteAll = useCallback(async () => { await db.clearAll(); stateRef.current = null; setState(null) }, [])
+  const deleteAll = useCallback(async () => { await forgetDevice(); await db.clearAll(); stateRef.current = null; setState(null) }, [])
 
   const value = useMemo(() => ({ ready, state, update, startDemo, startFresh, saveSub, deleteSub, updateSettings, deleteAll, toast, showToast }),
     [ready, state, update, startDemo, startFresh, saveSub, deleteSub, updateSettings, deleteAll, toast, showToast])

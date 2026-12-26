@@ -17,3 +17,7 @@ npm test           # unit tests for the subscription rules (src/lib)
 ## Build plan
 
 Step 1 (this commit) sets up the project, the five tabs and installable offline support. The full plan is in the build guide shared in the project.
+
+## Reminders with the app closed
+
+The reminder server lives in `supabase/`. Setup steps are in [docs/push-setup.md](docs/push-setup.md). Without it, the app still shows reminders inside the app.

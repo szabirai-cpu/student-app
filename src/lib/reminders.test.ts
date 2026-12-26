@@ -73,3 +73,18 @@ describe('in-app alerts', () => {
     expect(inAppAlerts(snoozed, { ...ctx, today: addDays(today, 1) }).some((x) => x.id === trial.id)).toBe(true)
   })
 })
+
+describe('push payload', async () => {
+  const { toWire } = await import('./push')
+  it('sends only id, time, title, body and a link, and hides amounts when asked', () => {
+    const st = fresh()
+    const list = scheduleReminders(st, ctx, now, 30)
+    const w = toWire(list, false)
+    expect(Object.keys(w[0]).sort()).toEqual(['at', 'body', 'id', 'title', 'url'])
+    const hidden = toWire(list, true)
+    expect(hidden.some((x) => /\d+\.\d\d|৳\d/.test(x.title + x.body))).toBe(false)
+    const trial = hidden.find((x) => x.id.startsWith('trial:'))!
+    expect(trial.body).toContain('•••')
+    expect(trial.url).toMatch(/\/sub\/.+\/cancel$/)
+  })
+})

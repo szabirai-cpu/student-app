@@ -21,6 +21,7 @@ import SmsScreen from './screens/SmsScreen'
 import { RemindersScreen } from './screens/MeScreen'
 import { useApp } from './state/AppStore'
 import { useEffect } from 'react'
+import PushSync from './components/PushSync'
 import StartupAlert from './components/StartupAlert'
 import NotificationsScreen from './screens/NotificationsScreen'
 import ReminderCheckScreen from './screens/ReminderCheckScreen'
@@ -81,6 +82,7 @@ export default function App() {
       </main>
       <TabBar />
       <StartupAlert />
+      <PushSync />
       <Toast />
     </div>
   )
