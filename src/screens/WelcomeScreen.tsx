@@ -1,30 +1,14 @@
 import { useState } from 'react'
 import { useApp } from '../state/AppStore'
-import { CURRENCIES, CURRENCY_NAME, type Currency } from '../lib/money'
+import Onboarding from './Onboarding'
 
 export default function WelcomeScreen() {
-  const { startDemo, startFresh } = useApp()
+  const { startDemo } = useApp()
   const [fresh, setFresh] = useState(false)
-  const [cur, setCur] = useState<Currency>('USD')
   const [busy, setBusy] = useState(false)
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn() } finally { setBusy(false) } }
 
-  if (fresh) {
-    return (
-      <section className="welcome">
-        <h1>Your money</h1>
-        <p className="muted">Totals show in this currency. You can change it later.</p>
-        <div className="chips" role="radiogroup" aria-label="Currency">
-          {CURRENCIES.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={cur === c} className={cur === c ? 'chip on' : 'chip'} onClick={() => setCur(c)}>{c}</button>
-          ))}
-        </div>
-        <p className="small muted">{CURRENCY_NAME[cur]}. The full four-step setup arrives in step 4.</p>
-        <button className="btn pri block" disabled={busy} onClick={() => run(() => startFresh({ cur, allowance: 0, picked: [], rows: {}, rem: [3, 0], time: '09:00', digest: true, checks: { notif: false, alarms: false, battery: false }, brand: 'Samsung' }))}>Start with no subscriptions</button>
-        <button className="link" onClick={() => setFresh(false)}>Back</button>
-      </section>
-    )
-  }
+  if (fresh) return <Onboarding onCancel={() => setFresh(false)} />
 
   return (
     <section className="welcome">

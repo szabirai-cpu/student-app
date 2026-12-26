@@ -1,51 +1,41 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Screen from '../components/Screen'
-import { useApp } from '../state/AppStore'
-import { addDays, toISO, today } from '../lib/dates'
-import { CURRENCIES, type Currency } from '../lib/money'
-import { newId } from '../lib/state'
-import type { Cycle } from '../lib/types'
+import HeaderIcons from '../components/HeaderIcons'
+import { Avatar, Tag } from '../components/ui'
+import { PenIcon, ScanIcon, SearchIcon, SmsIcon } from '../components/Icons'
+import { useLoaded } from '../state/AppStore'
+import { CATALOG } from '../lib/catalog'
+import { formatMoney } from '../lib/money'
+import { isActive } from '../lib/subs'
 
 export default function AddScreen() {
-  const { state, saveSub } = useApp()
+  const { state } = useLoaded()
   const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [price, setPrice] = useState('')
-  const [cur, setCur] = useState<Currency>(state?.settings.cur ?? 'USD')
-  const [cycle, setCycle] = useState<Cycle>('month')
-  const [anchor, setAnchor] = useState(toISO(addDays(today(), 7)))
-  const [error, setError] = useState('')
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    const p = parseFloat(price.replace(/,/g, ''))
-    if (!name.trim()) return setError('Add a name first.')
-    if (Number.isNaN(p) || p < 0) return setError('Add a price, like 9.99.')
-    await saveSub({ id: newId(), name: name.trim(), price: p, cur, cycle, anchor, cat: 'Other', startedAt: toISO(today()) })
-    navigate('/subs')
-  }
+  const [q, setQ] = useState('')
+  const needle = q.trim().toLowerCase()
+  const list = CATALOG.filter((c) => !needle || c.n.toLowerCase().includes(needle) || c.c.toLowerCase().includes(needle))
+  const tracked = (n: string) => state.subs.some((s) => isActive(s) && s.name.toLowerCase().startsWith(n.toLowerCase().split(' ')[0]))
 
   return (
-    <Screen title="Add a subscription">
-      <form className="card stack" onSubmit={submit} noValidate>
-        <label className="field"><span>Name</span><input id="add-name" className="inp" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Netflix" /></label>
-        <div className="field"><span>Price</span>
-          <div className="inline">
-            <input id="add-price" className="inp" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="9.99" aria-label="Price" />
-            <select id="add-cur" className="inp narrow" value={cur} onChange={(e) => setCur(e.target.value as Currency)} aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
-          </div>
-        </div>
-        <label className="field"><span>Repeats</span>
-          <select id="add-cycle" className="inp" value={cycle} onChange={(e) => setCycle(e.target.value as Cycle)}>
-            <option value="month">Every month</option><option value="year">Every year</option><option value="week">Every week</option>
-          </select>
-        </label>
-        <label className="field"><span>Next charge</span><input id="add-date" type="date" className="inp" value={anchor} onChange={(e) => setAnchor(e.target.value)} /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn pri block" type="submit">Save subscription</button>
-      </form>
-      <p className="small muted">Templates, free trials, splitting, reminders and scanning come in step 4.</p>
+    <Screen title="Add a subscription" right={<HeaderIcons />}>
+      <div className="grid3">
+        <button className="tile" disabled title="Comes in step 10"><ScanIcon /><b>Scan a screenshot</b><span className="small muted">Coming later</span></button>
+        <button className="tile" disabled title="Comes later in step 4"><SmsIcon /><b>Paste a bank SMS</b><span className="small muted">Coming in part 3</span></button>
+        <button className="tile" onClick={() => navigate('/add/new')}><PenIcon /><b>Add custom</b><span className="small muted">Anything not listed</span></button>
+      </div>
+      <label className="search"><SearchIcon /><input id="add-q" className="inp" placeholder={`Search ${CATALOG.length} services and bills`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" /></label>
+      <p className="label">{needle ? 'Results' : 'Popular with students'}</p>
+      <div className="card tight">
+        {list.map((c) => (
+          <button key={c.n} className="row" onClick={() => navigate(`/add/new?template=${encodeURIComponent(c.n)}`)}>
+            <Avatar name={c.n} color={c.col} />
+            <div className="grow"><div className="t">{c.n}</div><div className="s">{c.tip}</div>{tracked(c.n) && <div className="tags"><Tag>Already tracked</Tag></div>}</div>
+            <span className="small muted num">{formatMoney(c.p, c.cur ?? 'USD')}{c.cy === 'year' ? '/yr' : '/mo'}</span>
+          </button>
+        ))}
+        {list.length === 0 && <p className="empty">Not in the list. <button className="link" onClick={() => navigate('/add/new')}>Add it by hand</button></p>}
+      </div>
     </Screen>
   )
 }
