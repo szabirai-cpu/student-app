@@ -8,13 +8,19 @@ import MeScreen from './screens/MeScreen'
 import WelcomeScreen from './screens/WelcomeScreen'
 import SubDetail from './screens/SubDetail'
 import SubForm from './screens/SubForm'
-import ComingSoon from './screens/ComingSoon'
 import CancelGuide from './screens/CancelGuide'
 import TrialsScreen from './screens/TrialsScreen'
 import StudentScreen from './screens/StudentScreen'
 import BreakScreen from './screens/BreakScreen'
 import AllowanceScreen from './screens/AllowanceScreen'
+import SplitScreen from './screens/shared/SplitScreen'
+import { GroupScreen, JoinScreen, NewGroupScreen } from './screens/shared/GroupScreens'
+import { CheckinScreen, WorthScreen } from './screens/insights/CheckinScreens'
+import { AuditScreen, GoalScreen, SummaryScreen, WrappedScreen } from './screens/insights/MoreScreens'
+import SmsScreen from './screens/SmsScreen'
+import { RemindersScreen } from './screens/MeScreen'
 import { useApp } from './state/AppStore'
+import { useEffect } from 'react'
 
 function Toast() {
   const { toast } = useApp()
@@ -24,6 +30,12 @@ function Toast() {
 
 export default function App() {
   const { ready, state } = useApp()
+  const theme = state?.settings.theme ?? 'system'
+  useEffect(() => {
+    const r = document.documentElement
+    if (theme === 'system') r.removeAttribute('data-theme')
+    else r.setAttribute('data-theme', theme)
+  }, [theme])
   if (!ready) return <div className="app" aria-busy="true" />
   if (!state) return <div className="app"><main className="content"><WelcomeScreen /></main><Toast /></div>
 
@@ -41,11 +53,22 @@ export default function App() {
           <Route path="/sub/:id" element={<SubDetail />} />
           <Route path="/sub/:id/edit" element={<SubForm />} />
           <Route path="/sub/:id/cancel" element={<CancelGuide />} />
-          <Route path="/sub/:id/split" element={<ComingSoon title="Split" part={3} items={['Equal or custom amounts', 'Who has paid, Nudge, rotating payer', 'Groups and invites']} />} />
+          <Route path="/sub/:id/split" element={<SplitScreen />} />
           <Route path="/trials" element={<TrialsScreen />} />
           <Route path="/student" element={<StudentScreen />} />
           <Route path="/break" element={<BreakScreen />} />
           <Route path="/allowance" element={<AllowanceScreen />} />
+          <Route path="/add/sms" element={<SmsScreen />} />
+          <Route path="/group/new" element={<NewGroupScreen />} />
+          <Route path="/group/join" element={<JoinScreen />} />
+          <Route path="/group/:id" element={<GroupScreen />} />
+          <Route path="/checkin" element={<CheckinScreen />} />
+          <Route path="/worth" element={<WorthScreen />} />
+          <Route path="/goal" element={<GoalScreen />} />
+          <Route path="/wrapped" element={<WrappedScreen />} />
+          <Route path="/audit" element={<AuditScreen />} />
+          <Route path="/summary" element={<SummaryScreen />} />
+          <Route path="/me/reminders" element={<RemindersScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
