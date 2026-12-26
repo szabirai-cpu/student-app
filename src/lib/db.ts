@@ -2,7 +2,7 @@
 // Bump the version and add an upgrade() whenever the stored shape changes, so existing data is migrated.
 import Dexie, { type Table } from 'dexie'
 import type { Group, Subscription } from './types'
-import type { AppState } from './state'
+import { normalizeState, type AppState } from './state'
 
 type Meta = Omit<AppState, 'subs' | 'groups'>
 interface MetaRow { key: 'meta'; value: Meta }
@@ -26,7 +26,7 @@ export class SubwiseDB extends Dexie {
     const row = await this.meta.get('meta')
     if (!row) return null
     const [subs, groups] = await Promise.all([this.subs.toArray(), this.groups.toArray()])
-    return { ...row.value, subs, groups }
+    return normalizeState({ ...row.value, subs, groups } as AppState)
   }
 
   /** Replaces everything (used for example data, fresh start and restore). */

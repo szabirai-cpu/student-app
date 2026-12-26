@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Screen from '../components/Screen'
 import HeaderIcons from '../components/HeaderIcons'
-import { Row, Seg, Sheet, Toggle } from '../components/ui'
+import { Row, Seg, Sheet, Tag, Toggle } from '../components/ui'
+import { notifyStatus } from '../lib/notify'
+import { inAppAlerts } from '../lib/reminders'
 import { ReminderChips } from './Onboarding'
 import { useLoaded } from '../state/AppStore'
 import { addDays, fmtShort, parseISO } from '../lib/dates'
@@ -17,6 +19,10 @@ export default function MeScreen() {
   const [confirm, setConfirm] = useState<'delete' | 'demo' | 'fresh' | null>(null)
   const st = state.settings
   const toAnswer = needsCheckin(state.subs, now).length
+  const ns = notifyStatus()
+  const checkOk = ns.permission === 'granted' && st.checks.battery && !ns.needsInstall
+  const checkSub = ns.needsInstall ? 'Add to Home Screen first' : ns.permission !== 'granted' ? 'Allow notifications' : !st.checks.battery ? 'Check battery saver' : 'Everything allowed'
+  const alerts = inAppAlerts(state, ctx).length
 
   return (
     <Screen title="Me" right={<HeaderIcons />}>
@@ -31,6 +37,8 @@ export default function MeScreen() {
       </div>
       <p className="label">Reminders</p>
       <div className="card tight">
+        <Row title="Reminder check" sub={checkSub} right={<Tag kind={checkOk ? 'good' : 'bad'}>{checkOk ? 'OK' : 'Fix'}</Tag>} onClick={() => navigate('/me/reminder-check')} chevron />
+        <Row title="Notifications" sub="What needs your attention today" right={<span className="small muted">{alerts} now</span>} onClick={() => navigate('/notifications')} chevron />
         <Row title="Default reminders" sub={`${remText(st.rem)} · ${st.time}`} onClick={() => navigate('/me/reminders')} chevron />
         <Row title="Sunday digest" sub="This week’s charges, Sundays 8 PM" right={<Toggle on={st.digest} onChange={(v) => updateSettings({ digest: v })} label="Sunday digest" />} />
       </div>
@@ -41,6 +49,7 @@ export default function MeScreen() {
         <Row title="Trials board" right={<span className="small muted">{state.subs.filter((s) => inTrial(s, now)).length} active</span>} onClick={() => navigate('/trials')} chevron />
         <Row title="Monthly check-in" sub="Are you using what you pay for?" right={<span className="small muted">{toAnswer ? `${toAnswer} to answer` : 'Done'}</span>} onClick={() => navigate('/checkin')} chevron />
       </div>
+      {!ns.standalone && <><p className="label">Install</p><div className="card tight"><Row title="Install Subwise" sub={ns.ios ? 'Add to Home Screen, needed for reminders on iPhone' : 'Put it on your Home Screen'} onClick={() => navigate('/install')} chevron /></div></>}
       <p className="label">Privacy and look</p>
       <div className="card tight">
         <Row title="Hide amounts" sub="Blur every price and total" right={<Toggle on={st.hide} onChange={(v) => updateSettings({ hide: v })} label="Hide amounts" />} />
@@ -65,7 +74,7 @@ export default function MeScreen() {
       )}
       <p className="label">Coming in later steps</p>
       <div className="card tight">
-        <Row title="Reminder notifications and the reminder check" sub="Real alerts on your phone" />
+        <Row title="Reminders with the app closed" sub="Push server, next part of step 5" />
         <Row title="Backup, restore and calendar export" />
         <Row title="App lock with fingerprint or PIN" />
       </div>

@@ -21,6 +21,10 @@ import SmsScreen from './screens/SmsScreen'
 import { RemindersScreen } from './screens/MeScreen'
 import { useApp } from './state/AppStore'
 import { useEffect } from 'react'
+import StartupAlert from './components/StartupAlert'
+import NotificationsScreen from './screens/NotificationsScreen'
+import ReminderCheckScreen from './screens/ReminderCheckScreen'
+import InstallScreen from './screens/InstallScreen'
 
 function Toast() {
   const { toast } = useApp()
@@ -69,10 +73,14 @@ export default function App() {
           <Route path="/audit" element={<AuditScreen />} />
           <Route path="/summary" element={<SummaryScreen />} />
           <Route path="/me/reminders" element={<RemindersScreen />} />
+          <Route path="/notifications" element={<NotificationsScreen />} />
+          <Route path="/me/reminder-check" element={<ReminderCheckScreen />} />
+          <Route path="/install" element={<InstallScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <TabBar />
+      <StartupAlert />
       <Toast />
     </div>
   )

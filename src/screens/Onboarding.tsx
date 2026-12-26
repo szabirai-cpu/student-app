@@ -1,4 +1,5 @@
 // The four setup steps from the wireframes: money, what you pay for, renewal dates, reminder check.
+import { askPermission } from '../lib/notify'
 import { useState } from 'react'
 import { Avatar, Chip, Toggle } from '../components/ui'
 import { BackIcon } from '../components/Icons'
@@ -156,8 +157,7 @@ export default function Onboarding({ onCancel }: { onCancel: () => void }) {
         <h1>Make sure reminders arrive</h1>
         <p className="muted">Some phones stop background apps, and reminders never show up. Let’s check yours.</p>
         <div className="card tight">
-          <CheckRow title="Notifications" ok={checks.notif} onFix={() => fix('notif')} />
-          <CheckRow title="Alarms & reminders" ok={checks.alarms} onFix={() => fix('alarms')} />
+          <CheckRow title="Notifications" ok={checks.notif} onFix={async () => { const p = await askPermission(); if (p === 'granted' || p === 'unsupported') fix('notif') }} />
           <CheckRow title="Battery saver" sub="Can stop reminders on this phone" ok={checks.battery} onFix={() => fix('battery')} fixLabel="Fix" />
         </div>
         {!checks.battery && <BrandFix brand={brand} onBrand={setBrand} onDone={() => fix('battery')} />}
