@@ -24,6 +24,7 @@ export default function SubForm() {
   const existing = id ? state.subs.find((s) => s.id === id) : undefined
   const main = state.settings.cur
 
+  const base0 = (): Draft => ({ name: '', plan: '', price: '', cur: main, cycle: 'month', anchor: toISO(addDays(now, 7)), startedAt: toISO(now), trialOn: false, cancelBy: '', reminders: [...state.settings.rem], splitOn: false, people: '', payer: 'You', group: '', cat: 'Other', pay: '', notes: '' })
   const [d, setD] = useState<Draft>(() => {
     if (existing) {
       const n = nextCharge(existing, now)
@@ -35,8 +36,13 @@ export default function SubForm() {
         payer: existing.split?.payer ?? 'You', group: existing.split?.group ?? '', cat: existing.cat, pay: existing.pay ?? '', notes: existing.notes ?? '',
       }
     }
+    const pre = params.get('name')
+    if (pre) {
+      const cy = params.get('cycle')
+      return { ...base0(), name: pre, price: params.get('price') ?? '', cur: (params.get('cur') as Currency) || main, cycle: cy === 'year' || cy === 'week' ? cy : 'month', anchor: params.get('anchor') || toISO(addDays(now, 7)), startedAt: params.get('start') || toISO(now), cat: params.get('cat') || catalogFor(pre)?.c || 'Other', plan: catalogFor(pre)?.plans?.[0] ?? '' }
+    }
     const c = catalogFor(params.get('template') ?? '')
-    const base: Draft = { name: '', plan: '', price: '', cur: main, cycle: 'month', anchor: toISO(addDays(now, 7)), startedAt: toISO(now), trialOn: false, cancelBy: '', reminders: [...state.settings.rem], splitOn: false, people: '', payer: 'You', group: '', cat: 'Other', pay: '', notes: '' }
+    const base = base0()
     if (!c) return base
     return { ...base, name: c.n, plan: c.plans?.[0] ?? (c.cy === 'year' ? 'Yearly' : 'Monthly'), price: String(c.cur ? c.p : roundFor(convert(c.p, 'USD', main), main)), cur: c.cur ?? main, cycle: c.cy ?? 'month', cat: c.c }
   })

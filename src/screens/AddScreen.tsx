@@ -21,7 +21,7 @@ export default function AddScreen() {
     <Screen title="Add a subscription" right={<HeaderIcons />}>
       <div className="grid3">
         <button className="tile" disabled title="Comes in step 10"><ScanIcon /><b>Scan a screenshot</b><span className="small muted">Coming later</span></button>
-        <button className="tile" disabled title="Comes later in step 4"><SmsIcon /><b>Paste a bank SMS</b><span className="small muted">Coming in part 3</span></button>
+        <button className="tile" onClick={() => navigate('/add/sms')}><SmsIcon /><b>Paste a bank SMS</b><span className="small muted">Card or bKash alerts</span></button>
         <button className="tile" onClick={() => navigate('/add/new')}><PenIcon /><b>Add custom</b><span className="small muted">Anything not listed</span></button>
       </div>
       <label className="search"><SearchIcon /><input id="add-q" className="inp" placeholder={`Search ${CATALOG.length} services and bills`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" /></label>

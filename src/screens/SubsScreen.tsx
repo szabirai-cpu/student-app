@@ -5,9 +5,10 @@ import HeaderIcons from '../components/HeaderIcons'
 import SubRow from '../components/SubRow'
 import { Chip, Seg } from '../components/ui'
 import { SearchIcon } from '../components/Icons'
+import SharedTab from '../components/SharedTab'
 import { useLoaded } from '../state/AppStore'
 import { addDays, fmtShort, parseISO } from '../lib/dates'
-import { balances, inTrial, isActive, isCounted, monthlyFull, nextCharge, studentOffer, studentSavings, totalMonthlyFull, totalMonthlyYours, usageVerdict } from '../lib/subs'
+import { inTrial, isActive, isCounted, monthlyFull, nextCharge, studentOffer, studentSavings, totalMonthlyFull, totalMonthlyYours, usageVerdict } from '../lib/subs'
 import type { Subscription } from '../lib/types'
 
 const FILTERS = [['all', 'Active'], ['trials', 'Trials'], ['shared', 'Shared'], ['student', 'Student deals'], ['unused', 'Unused'], ['bills', 'Bills'], ['ended', 'Ended']] as const
@@ -47,7 +48,7 @@ export default function SubsScreen() {
   return (
     <Screen title="Subscriptions" right={<HeaderIcons />}>
       <Seg label="Subscriptions" value={seg} onChange={(v) => setParams(v === 'shared' ? { seg: 'shared' } : {})} options={[['all', `All · ${subs.filter(isActive).length}`], ['shared', `Shared · ${sharedSubs.length}`]]} />
-      {seg === 'shared' ? <SharedPreview /> : (<>
+      {seg === 'shared' ? <SharedTab /> : (<>
         <div className="grid2">
           <div className="statcard"><span className="label">Per month</span><span className="big">{money(full)}</span><span className="small muted">You pay {money(totalMonthlyYours(subs, ctx))} after splits</span></div>
           <div className="statcard"><span className="label">Per year</span><span className="big">{money(full * 12)}</span><span className="small muted">Trials not counted</span></div>
@@ -72,20 +73,4 @@ export default function SubsScreen() {
       </>)}
     </Screen>
   )
-}
-
-/** Shared tab: balances and shared subs. Groups, splitting and invites arrive in step 4 part 3. */
-function SharedPreview() {
-  const { state, ctx, money } = useLoaded()
-  const b = balances(state.subs, ctx)
-  const shared = state.subs.filter((s) => s.split && isActive(s))
-  return (<>
-    <div className="grid2">
-      <div className="statcard"><span className="label">Owed to you</span><span className="big good-c">{money(b.owed)}</span><span className="small muted">{b.owedToYou.map((d) => `${d.person} · ${d.sub.name.split(' ')[0]}`).join(', ') || 'All settled'}</span></div>
-      <div className="statcard"><span className="label">You owe</span><span className="big">{money(b.owe)}</span><span className="small muted">{b.youOwe.map((d) => `${d.person} · ${d.sub.name.split(' ')[0]}`).join(', ') || 'Nothing'}</span></div>
-    </div>
-    <p className="label">Shared subscriptions</p>
-    <div className="card tight">{shared.map((s) => <SubRow key={s.id} s={s} />)}{shared.length === 0 && <p className="empty">No shared subscriptions yet. Turn on “Split with friends” when you add one.</p>}</div>
-    <p className="small muted">Marking who has paid, groups and invites come in the next part of step 4.</p>
-  </>)
 }
