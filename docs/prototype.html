@@ -1,0 +1,1223 @@
+<title>Subwise</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-width app column, sticky header, fixed bottom tab bar, full-screen sheets stacked on top */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --sunk:#E8ECF3; --ink:#131A2B; --muted:#5B6680; --line:#DCE1EB;
+  --accent:#2350E0; --accent-soft:#E3EAFE; --on-accent:#FFFFFF;
+  --trial:#B86E00; --trial-soft:#FFF1D6; --good:#0F7F52; --good-soft:#DDF4E8; --bad:#C8333A; --bad-soft:#FDE4E5;
+  --shared:#0B7C80; --shared-soft:#D9F2F2; --shadow:0 10px 30px rgba(19,26,43,.12);
+  --f-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D111A; --surface:#161C29; --sunk:#1E2535; --ink:#E9EDF6; --muted:#9AA4BC; --line:#29324A;
+  --accent:#7192FF; --accent-soft:#1F2B52; --on-accent:#0D111A;
+  --trial:#F3B443; --trial-soft:#3A2D12; --good:#3FCB8E; --good-soft:#12301F; --bad:#FF7479; --bad-soft:#3A1A1D;
+  --shared:#45CDD1; --shared-soft:#123235; --shadow:0 10px 30px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D111A; --surface:#161C29; --sunk:#1E2535; --ink:#E9EDF6; --muted:#9AA4BC; --line:#29324A;
+  --accent:#7192FF; --accent-soft:#1F2B52; --on-accent:#0D111A;
+  --trial:#F3B443; --trial-soft:#3A2D12; --good:#3FCB8E; --good-soft:#12301F; --bad:#FF7479; --bad-soft:#3A1A1D;
+  --shared:#45CDD1; --shared-soft:#123235; --shadow:0 10px 30px rgba(0,0,0,.45); color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,.disp{font-family:var(--f-display);letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:28px;font-weight:800}
+h2{font-size:20px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 110px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding-block:14px 10px}
+.top h1{flex:1;min-width:0}
+.ibtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;position:relative;flex:none}
+.ibtn svg{width:20px;height:20px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card.tight{padding:4px 0}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.xs{font-size:12px}
+.big{font-family:var(--f-display);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.split{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.split>*{min-width:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--muted)}
+.row .r{text-align:right;flex:none}
+.row .r .amt{font-weight:700;font-variant-numeric:tabular-nums}
+.av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:#fff;flex:none;font-size:16px}
+.av.sm{width:30px;height:30px;border-radius:50%;font-size:13px;background:var(--sunk);color:var(--ink);border:2px solid var(--surface)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:4px;margin-right:4px}
+.tag.trial{background:var(--trial-soft);color:var(--trial)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.tag.shared{background:var(--shared-soft);color:var(--shared)}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.neutral{background:var(--sunk);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 16px;font-weight:700;border:1px solid var(--line);background:var(--surface);min-height:46px;text-align:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.block{width:100%}
+.btn.sm{min-height:34px;padding:6px 12px;border-radius:10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--accent);font-weight:700;padding:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13.5px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:9px;font-weight:700;color:var(--muted);font-size:14px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:600;color:var(--muted)}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;min-height:44px}
+textarea.inp{min-height:110px;resize:vertical}
+.inp:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.toggle{width:46px;height:28px;border-radius:14px;background:var(--line);border:0;position:relative;flex:none;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(18px)}
+.bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);z-index:30;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 0}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{color:var(--accent)}
+.tabbar .plus{width:48px;height:48px;border-radius:16px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;margin-top:-18px;box-shadow:var(--shadow)}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sheet .inner{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px;min-height:100%}
+.sheet .top h2{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dow{font-size:11.5px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal button{border:0;background:none;border-radius:12px;aspect-ratio:1/1.05;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:7px;gap:3px;font-weight:600;font-variant-numeric:tabular-nums}
+.cal button.today{color:var(--accent);font-weight:800}
+.cal button.sel{background:var(--ink);color:var(--bg)}
+.cal button.past{color:var(--muted);opacity:.7}
+.dots{display:flex;gap:3px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.dots i.tr{background:var(--trial)}
+.sel .dots i{background:var(--bg)}
+.sel .dots i.tr{background:var(--trial)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px}
+.legend i.tr{background:var(--trial)}
+.hero{background:var(--accent);color:var(--on-accent);border-radius:20px;padding:18px}
+.hero .muted{color:inherit;opacity:.8}
+.statcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px}
+button.statcard:hover{border-color:var(--accent)}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile b{font-size:14px}
+.alert{border-radius:16px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.alert.trial{background:var(--trial-soft)}
+.alert.acc{background:var(--accent-soft)}
+.alert.good{background:var(--good-soft)}
+.alert.bad{background:var(--bad-soft)}
+.alert .grow{flex:1;min-width:0}
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.bars .b i{display:block;width:100%;background:var(--accent-soft);border-radius:6px 6px 2px 2px;min-height:3px}
+.bars .b.hi i{background:var(--accent)}
+.bars .b span{font-size:11px;color:var(--muted);font-weight:600}
+.steps{counter-reset:s;display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:800;display:grid;place-items:center;flex:none}
+.toast{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:90;width:min(440px,calc(100% - 32px));background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;animation:drop .25s ease-out}
+@keyframes drop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,14,24,.5);display:grid;place-items:end center;padding:16px}
+.modal .box{background:var(--surface);border-radius:22px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:14px;margin-bottom:env(safe-area-inset-bottom,0px)}
+.pick{border:1.5px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0;position:relative}
+.pick.on{border-color:var(--accent);background:var(--accent-soft)}
+.pick .nm{font-weight:700;font-size:13px;line-height:1.2}
+.pick .chk{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:11px;font-weight:800}
+.dotsprog{display:flex;gap:6px}
+.dotsprog i{height:6px;flex:1;border-radius:3px;background:var(--line)}
+.dotsprog i.on{background:var(--accent)}
+.welcome{min-height:100%;display:flex;flex-direction:column;gap:22px;padding-block:40px 30px}
+.mark{width:56px;height:56px;border-radius:18px;background:var(--accent);display:grid;place-items:center;color:var(--on-accent)}
+.mark svg{width:30px;height:30px}
+.wrap-card{border-radius:24px;padding:22px;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;gap:16px}
+.wrap-card .label{color:inherit;opacity:.65}
+.wrap-card .cell{border-radius:16px;padding:14px;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.wrap-card .cell .big{font-size:26px}
+.lock{position:fixed;inset:0;z-index:95;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+.pin{display:flex;gap:12px}
+.pin i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}
+.pin i.on{background:var(--ink)}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.keypad button{height:60px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-size:22px;font-weight:700}
+.widget{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+.phone-bg{background:linear-gradient(160deg,var(--accent-soft),var(--sunk));border-radius:24px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qr{width:150px;height:150px;border-radius:12px;background:#fff;padding:8px}
+.check{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;flex:none;background:var(--surface);color:var(--on-accent);font-size:13px;font-weight:800}
+.check.on{background:var(--accent);border-color:var(--accent)}
+.demo{display:flex;align-items:center;gap:8px;background:var(--trial-soft);color:var(--trial);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600}
+.demo .grow{flex:1}
+.demo button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline}
+.hide-x{filter:blur(0)}
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.tl-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 16px 4px}
+@media (max-width:360px){.grid3{grid-template-columns:1fr 1fr}.keypad{grid-template-columns:repeat(3,64px)}}
+</style>
+
+<div id="root"></div>
+
+<script>
+(()=>{
+"use strict";
+/* ---------- constants ---------- */
+const RATES={USD:1,EUR:0.92,GBP:0.79,INR:83.2,BDT:119.5,CAD:1.37,AUD:1.52};
+const SYM={USD:'$',EUR:'€',GBP:'£',INR:'₹',BDT:'৳',CAD:'CA$',AUD:'A$'};
+const CUR_NAME={USD:'US dollar',EUR:'Euro',GBP:'British pound',INR:'Indian rupee',BDT:'Bangladeshi taka',CAD:'Canadian dollar',AUD:'Australian dollar'};
+const CATS=['Entertainment','Music','AI & productivity','Study','Design','Storage','Gaming','Bills','Other'];
+const DAY=864e5;
+const KEY='subwise.v1';
+
+const CAT=[
+ {n:'Netflix',c:'Entertainment',p:15.49,col:'#E50914',plans:['Standard','Premium'],share:1,hike:{from:22.99,to:24.99,cur:'USD'},url:'https://www.netflix.com/cancelplan',tip:'Often shared · split it',g:'Streaming'},
+ {n:'Spotify',c:'Music',p:11.99,col:'#1DB954',st:5.99,stHow:'Verify with SheerID using your school email. You re-verify every 12 months.',url:'https://www.spotify.com/account/',tip:'Student plan available',g:'Music'},
+ {n:'YouTube Premium',c:'Entertainment',p:13.99,col:'#E62117',st:7.99,stHow:'Go to YouTube › Purchases and memberships › Student. Verify with SheerID. Re-check every year.',url:'https://www.youtube.com/paid_memberships',tip:'Student plan available',g:'Streaming',alias:['youtube','google *youtube']},
+ {n:'ChatGPT Plus',c:'AI & productivity',p:20,col:'#10A37F',url:'https://chatgpt.com/#settings/Subscription',tip:'Monthly',g:'AI',alias:['openai','chatgpt']},
+ {n:'Claude Pro',c:'AI & productivity',p:20,col:'#C2643F',url:'https://claude.ai/settings/billing',tip:'Monthly',g:'AI',alias:['anthropic','claude.ai']},
+ {n:'Perplexity Pro',c:'AI & productivity',p:20,col:'#1F7F86',url:'https://www.perplexity.ai/settings/account',tip:'Free trials come up often',g:'AI',alias:['perplexity']},
+ {n:'Notion Plus',c:'Study',p:10,col:'#37352F',st:0,stHow:'Notion’s education plan is free. Sign up or switch your account to your school email.',url:'https://www.notion.so/profile/plans',tip:'Free for students',g:'Study',alias:['notion']},
+ {n:'Canva Pro',c:'Design',p:14.99,col:'#00A7B5',st:0,stHow:'Free through Canva for Education if your school is signed up. Ask your school or check with your school email.',url:'https://www.canva.com/settings/billing-and-plans',tip:'Free trial · free on some school accounts',g:'Study',alias:['canva']},
+ {n:'iCloud+',c:'Storage',p:0.99,col:'#3693F3',plans:['50 GB','200 GB','2 TB'],url:'https://support.apple.com/en-us/108047',tip:'Monthly',g:'Storage',alias:['icloud','apple.com/bill']},
+ {n:'Google One',c:'Storage',p:1.99,col:'#4285F4',url:'https://one.google.com/settings',tip:'Monthly or yearly',g:'Storage',alias:['google one','google storage']},
+ {n:'Apple Music',c:'Music',p:10.99,col:'#FA243C',st:5.99,stHow:'Verify through UNiDAYS in the Music app.',url:'https://support.apple.com/en-us/118428',tip:'Student plan available',g:'Music'},
+ {n:'Disney+',c:'Entertainment',p:13.99,col:'#113CCF',url:'https://www.disneyplus.com/account',tip:'Monthly',g:'Streaming',alias:['disney']},
+ {n:'Prime Video',c:'Entertainment',p:8.99,col:'#00A8E1',st:7.49,stHow:'Prime Student: 6-month free trial, then about half price. Verify with your school email.',url:'https://www.amazon.com/mc',tip:'Student price via Prime Student',g:'Streaming',alias:['amazon prime','amzn','prime video']},
+ {n:'Duolingo Super',c:'Study',p:59.99,cy:'year',col:'#58CC02',url:'https://www.duolingo.com/settings/subscription',tip:'Monthly or yearly',g:'Study',alias:['duolingo']},
+ {n:'Microsoft 365',c:'AI & productivity',p:99.99,cy:'year',col:'#D83B01',st:0,stHow:'Office 365 A1 is free at many schools. Sign in at office.com with your school account.',url:'https://account.microsoft.com/services',tip:'Family plan splits 6 ways',share:1,g:'Study',alias:['microsoft','msft']},
+ {n:'Adobe Creative Cloud',c:'Design',p:59.99,col:'#FA0F00',st:19.99,stHow:'Adobe’s student plan. Verify with your school email at checkout.',url:'https://account.adobe.com/plans',tip:'Big student discount',g:'Study',alias:['adobe']},
+ {n:'GitHub Copilot',c:'AI & productivity',p:10,col:'#6E40C9',st:0,stHow:'Free with the GitHub Student Developer Pack.',url:'https://github.com/settings/billing',tip:'Free with Student Pack',g:'AI',alias:['github']},
+ {n:'Grammarly Premium',c:'Study',p:12,col:'#15C39A',url:'https://account.grammarly.com/subscription',tip:'Monthly',g:'Study',alias:['grammarly']},
+ {n:'Quizlet Plus',c:'Study',p:35.99,cy:'year',col:'#4255FF',url:'https://quizlet.com/account',tip:'Yearly',g:'Study',alias:['quizlet']},
+ {n:'Chegg Study',c:'Study',p:15.95,col:'#EB7100',url:'https://www.chegg.com/my/orders',tip:'Monthly',g:'Study',alias:['chegg']},
+ {n:'Crunchyroll',c:'Entertainment',p:7.99,col:'#F47521',url:'https://www.crunchyroll.com/account/membership',tip:'Monthly',g:'Streaming'},
+ {n:'Xbox Game Pass',c:'Gaming',p:16.99,col:'#107C10',url:'https://account.microsoft.com/services',tip:'Monthly',g:'Streaming',alias:['xbox']},
+ {n:'Chorki',c:'Entertainment',p:99,cur:'BDT',col:'#D7182A',tip:'Bangladesh · approx. price',g:'Local',alias:['chorki']},
+ {n:'Hoichoi',c:'Entertainment',p:149,cur:'BDT',col:'#E21B23',tip:'Bangladesh & India · approx. price',g:'Local',alias:['hoichoi']},
+ {n:'Bongo',c:'Entertainment',p:79,cur:'BDT',col:'#F26522',tip:'Bangladesh · approx. price',g:'Local',alias:['bongo']},
+ {n:'JioCinema Premium',c:'Entertainment',p:29,cur:'INR',col:'#C1006A',tip:'India · approx. price',g:'Local',alias:['jiocinema','jio']},
+ {n:'Disney+ Hotstar',c:'Entertainment',p:149,cur:'INR',col:'#0F1F5C',tip:'India · approx. price',g:'Local',alias:['hotstar']},
+ {n:'Phone plan',c:'Bills',p:15,col:'#5B6B8C',tip:'Track bills next to subs',g:'Bills',alias:['grameenphone','robi','airtel','jio prepaid','mobile']},
+ {n:'Gym membership',c:'Bills',p:25,col:'#7A5C3E',tip:'Bills count toward your allowance',g:'Bills',alias:['gym','fitness']},
+ {n:'Transport pass',c:'Bills',p:40,col:'#3E7A5C',tip:'Monthly pass',g:'Bills',alias:['transit','metro']},
+];
+const GUIDES={
+ 'Netflix':['Open netflix.com in a browser and sign in.','Go to Account, then Membership.','Tap Cancel membership.','Confirm with Finish cancellation and keep the email.'],
+ 'Spotify':['Open spotify.com/account in a browser (not the app).','Go to Manage your plan.','Tap Change plan, then Cancel Premium.','Confirm and keep the confirmation email.'],
+ 'YouTube Premium':['Open YouTube and go to Purchases and memberships.','Pick YouTube Premium.','Tap Deactivate, then Continue to cancel.','Confirm, and keep the confirmation email.'],
+ 'ChatGPT Plus':['Open chatgpt.com and sign in.','Tap your profile, then Settings.','Open Subscription and tap Manage.','Choose Cancel plan and confirm.'],
+ 'Canva Pro':['Open canva.com and sign in.','Go to Settings, then Billing & plans.','Pick Canva Pro and tap Cancel subscription.','Confirm and check for the email.'],
+ 'Perplexity Pro':['Open perplexity.ai and sign in.','Go to Settings, then Account.','Tap Manage subscription.','Cancel and confirm.'],
+};
+const DEALS=[
+ {n:'GitHub Student Developer Pack',d:'Free developer tools, Copilot included',col:'#24292F'},
+ {n:'Apple Music Student',d:'Student price for music, Apple TV+ included',col:'#FA243C'},
+ {n:'Amazon Prime Student',d:'Long free trial, then a student price',col:'#00A8E1'},
+ {n:'Figma Education',d:'Free professional plan for students',col:'#A259FF'},
+ {n:'JetBrains Student',d:'Free IDEs while you study',col:'#E8484A'},
+ {n:'Microsoft Office A1',d:'Free Office through your school',col:'#D83B01'},
+];
+const BRANDS={
+ 'Samsung':['Settings › Apps › Subwise › Battery › choose Unrestricted.','Settings › Battery › Background usage limits › remove Subwise from Sleeping apps.'],
+ 'Xiaomi / Redmi':['Settings › Apps › Subwise › Battery saver › No restrictions.','Turn on Autostart for Subwise in the Security app.'],
+ 'Oppo / Realme':['Settings › Battery › More settings › Optimise battery use › Subwise › Don’t optimise.','Allow Auto launch for Subwise.'],
+ 'Vivo':['Settings › Battery › Background power consumption › allow Subwise.','i Manager › App manager › Autostart › on.'],
+ 'Pixel / stock Android':['Settings › Apps › Subwise › App battery usage › Unrestricted.'],
+ 'iPhone':['Settings › Notifications › Subwise › Allow, with Time Sensitive on.','Make sure Focus modes allow Subwise.'],
+};
+
+/* ---------- dates ---------- */
+function stripDate(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+const T=stripDate(new Date());
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const P=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const addM=(d,n)=>{const y=d.getFullYear(),m=d.getMonth()+n;const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(d.getDate(),last))};
+const dd=(a,b)=>Math.round((stripDate(b)-stripDate(a))/DAY);
+const td=n=>ymd(addD(T,n));
+const fd=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const fs=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fm=d=>d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const fmy=d=>d.toLocaleDateString('en-US',{month:'short',year:'numeric'});
+function rel(d){const n=dd(T,d);if(n===0)return'Today';if(n===1)return'Tomorrow';if(n===-1)return'Yesterday';if(n<0)return Math.abs(n)+' days ago';if(n<45)return'in '+n+' days';const m=Math.round(n/30.4);return'in '+m+' month'+(m>1?'s':'')}
+function relShort(d){const n=dd(T,d);if(n===0)return'Today';if(n===1)return'Tomorrow';if(n<45)return n+' days';const m=Math.round(n/30.4);return m+' month'+(m>1?'s':'')}
+
+/* ---------- state ---------- */
+let S=null;
+const UI={tab:'home',stack:[],seg:'all',calMode:'month',calMonth:ym(T),selDay:ymd(T),q:'',filter:'all',sort:'next',insMode:'month',
+  toast:null,confirm:null,locked:false,pinEntry:'',dismissed:{},draft:null,onb:null,scan:null,sms:null,audit:0,allowMode:'month',addQ:'',brk:null,gradOpen:false,restoreText:''};
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){S=JSON.parse(raw)}}catch(e){S=null}}
+function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S));else localStorage.removeItem(KEY)}catch(e){}}
+let uid=Date.now();const nid=()=>'s'+(uid++).toString(36);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catOf=name=>CAT.find(c=>c.n.toLowerCase()===String(name).toLowerCase())||CAT.find(c=>String(name).toLowerCase().startsWith(c.n.toLowerCase()));
+
+/* ---------- demo data ---------- */
+function defaultSettings(){return{cur:'USD',allowance:300,cap:20,rem:[3,0],time:'09:00',digest:true,lock:false,pin:'',hide:false,theme:'system',
+  checks:{notif:true,alarms:true,battery:false},brand:'Samsung',termEnd:td(48),termStart:td(86),goal:{name:'Laptop fund',target:250},payHandle:'',grad:'',reverifyRemind:true}}
+function demoData(){
+  const st=defaultSettings();
+  const subs=[
+   {id:nid(),name:'Spotify Premium Student',plan:'Student',price:5.99,cur:'USD',cycle:'month',anchor:td(2),cat:'Music',startedAt:td(-720),onStudent:true,fullPrice:11.99,reverify:td(150),pay:'Visa ••42',
+    history:[{date:td(-105),from:4.99,to:5.99}],usage:{[ym(addM(T,-2))]:'yes',[ym(addM(T,-1))]:'yes'}},
+   {id:nid(),name:'Perplexity Pro',plan:'Pro',price:20,cur:'USD',cycle:'month',anchor:td(3),cat:'AI & productivity',startedAt:td(-4),trial:{ends:td(3),cancelBy:td(2),days:7},pay:'Visa ••42'},
+   {id:nid(),name:'ChatGPT Plus',plan:'Plus',price:20,cur:'USD',cycle:'month',anchor:td(4),cat:'AI & productivity',startedAt:td(-300),pay:'Visa ••42',usage:{[ym(addM(T,-2))]:'yes',[ym(addM(T,-1))]:'yes'}},
+   {id:nid(),name:'Notion Plus',plan:'Plus',price:10,cur:'USD',cycle:'month',anchor:td(8),cat:'Study',startedAt:td(-200),pay:'bKash',usage:{[ym(addM(T,-2))]:'some',[ym(addM(T,-1))]:'no'}},
+   {id:nid(),name:'YouTube Premium',plan:'Individual',price:13.99,cur:'USD',cycle:'month',anchor:td(12),cat:'Entertainment',startedAt:td(-590),pay:'Visa ••42',
+    history:[{date:td(-470),from:11.99,to:13.99}],usage:{[ym(addM(T,-2))]:'yes',[ym(addM(T,-1))]:'some'}},
+   {id:nid(),name:'Canva Pro',plan:'Pro · monthly',price:11.99,cur:'EUR',cycle:'month',anchor:td(16),cat:'Design',startedAt:td(-14),trial:{ends:td(16),cancelBy:td(15),days:30},pay:'Visa ••42'},
+   {id:nid(),name:'iCloud+ 50 GB',plan:'50 GB',price:0.99,cur:'USD',cycle:'month',anchor:td(24),cat:'Storage',startedAt:td(-400),pay:'App Store'},
+   {id:nid(),name:'Netflix Premium',plan:'Premium',price:22.99,cur:'USD',cycle:'month',anchor:td(-16),cat:'Entertainment',startedAt:td(-500),pay:'Visa ••42',
+    history:[{date:td(-138),from:19.99,to:22.99}],
+    split:{people:['You','Sam','Priya','Leo'],mode:'equal',amounts:{},payer:'You',rotate:false,group:'flat3b',paid:{[td(-16)]:{You:true,Sam:true,Leo:true}}}},
+   {id:nid(),name:'Duolingo Super',plan:'Yearly',price:59.99,cur:'USD',cycle:'year',anchor:td(97),cat:'Study',startedAt:td(-268),pay:'Google Play',usage:{[ym(addM(T,-1))]:'no'}},
+   {id:nid(),name:'Microsoft 365 Family',plan:'Family',price:99.99,cur:'USD',cycle:'year',anchor:td(-20),cat:'AI & productivity',startedAt:td(-385),pay:'Sam’s card',
+    split:{people:['You','Sam','Leo','Priya'],mode:'equal',amounts:{},payer:'Sam',rotate:false,group:'flat3b',paid:{[td(-20)]:{Sam:true,Leo:true,Priya:true}}}},
+   {id:nid(),name:'Phone plan',plan:'Prepaid',price:1500,cur:'BDT',cycle:'month',anchor:td(6),cat:'Bills',startedAt:td(-800),pay:'bKash'},
+  ];
+  return{v:1,mode:'demo',settings:st,subs,
+   groups:[{id:'flat3b',name:'Flat 3B',synced:true,members:[{n:'You',s:'Owner'},{n:'Sam',s:'Joined'},{n:'Leo',s:'Joined'},{n:'Priya',s:'Invited'}],
+     feed:[{t:td(-2),m:'Leo marked Netflix as paid'},{t:td(-9),m:'Sam paid Microsoft 365 Family for the year'},{t:td(-15),m:'Netflix charged $22.99'}]},
+    {id:'study',name:'Study group',synced:false,members:[{n:'You',s:'Owner'},{n:'Ava',s:'On this phone'},{n:'Ken',s:'On this phone'}],feed:[]}],
+   endedTrials:[{name:'Disney+',outcome:'cancelled',date:td(-52),saved:13.99},{name:'Spotify Premium',outcome:'kept',date:td(-330),note:'now Student plan'}],
+   savings:[{date:td(-52),amt:13.99,why:'Cancelled Disney+ trial in time'},{date:td(-40),amt:36,why:'Spotify switched to student price (yearly)'}],
+   hikeDismissed:[],breakPlans:[]};
+}
+function freshData(o){
+  const st=defaultSettings();
+  st.cur=o.cur;st.allowance=parseFloat(o.allowance)||0;st.rem=o.rem.slice();st.time=o.time;st.digest=o.digest;st.checks={...o.checks};st.brand=o.brand;
+  st.termEnd='';st.termStart='';
+  const subs=Object.keys(o.picked).filter(k=>o.picked[k]).map(n=>{
+    const c=catOf(n);const r=o.rows[n]||{};
+    const srcCur=c.cur||'USD';const price=srcCur===o.cur?c.p:round(c.p/RATES[srcCur]*RATES[o.cur],o.cur);
+    const s={id:nid(),name:c.n,plan:c.plans?c.plans[0]:'',price,cur:c.cur?c.cur:o.cur,cycle:c.cy||'month',anchor:r.date||td(7),cat:c.c,startedAt:ymd(T),pay:''};
+    if(c.cur)s.price=c.p;
+    if(r.trial)s.trial={ends:s.anchor,cancelBy:ymd(addD(P(s.anchor),-1)),days:30};
+    return s});
+  return{v:1,mode:'fresh',settings:st,subs,groups:[],endedTrials:[],savings:[],hikeDismissed:[],breakPlans:[]};
+}
+function round(v,cur){return(cur==='BDT'||cur==='INR')?Math.round(v):Math.round(v*100)/100}
+
+/* ---------- money ---------- */
+const main=()=>S.settings.cur;
+const conv=(v,from)=>v/RATES[from||'USD']*RATES[main()];
+function num(v,cur){const whole=cur==='BDT'||cur==='INR';return(SYM[cur]||'')+Number(v).toLocaleString('en-US',{minimumFractionDigits:whole?0:2,maximumFractionDigits:whole?0:2})}
+function money(v,cur){if(S.settings.hide)return(SYM[cur||main()]||'')+'•••';return num(v,cur||main())}
+const M=v=>money(v);
+
+/* ---------- subscription logic ---------- */
+function occ(s,k){const a=P(s.anchor);return s.cycle==='week'?addD(a,7*k):s.cycle==='year'?addM(a,12*k):addM(a,k)}
+function chargeable(s,d){
+  if(s.status==='cancelled'&&s.endedAt&&d>P(s.endedAt))return false;
+  if(s.startedAt&&d<P(s.startedAt))return false;
+  if(s.trial&&d<P(s.trial.ends))return false;
+  if((s.pauses||[]).some(p=>d>=P(p.from)&&d<=P(p.to)))return false;
+  return true;
+}
+function occurrences(s,from,to){
+  const a=P(s.anchor);let k;
+  if(s.cycle==='week')k=Math.floor(dd(a,from)/7)-1;
+  else{const md=(from.getFullYear()-a.getFullYear())*12+from.getMonth()-a.getMonth();k=s.cycle==='year'?Math.floor(md/12)-1:md-1}
+  const out=[];
+  for(let i=0;i<500;i++,k++){const d=occ(s,k);if(d>to)break;if(d>=from&&chargeable(s,d))out.push(d)}
+  return out;
+}
+const active=s=>s.status!=='cancelled';
+const inTrial=s=>!!(s.trial&&active(s)&&P(s.trial.ends)>=T);
+function nextCharge(s){if(!active(s))return null;const r=occurrences(s,T,addD(T,800));return r[0]||null}
+function lastCharge(s){const r=occurrences(s,addD(T,-800),T);return r[r.length-1]||null}
+const factor=s=>s.cycle==='year'?1/12:s.cycle==='week'?52/12:1;
+function portion(s){
+  if(!s.split)return 1;const n=s.split.people.length||1;
+  if(s.split.mode==='custom'){const a=parseFloat(s.split.amounts?.You);if(!isNaN(a)&&s.price)return Math.min(1,a/s.price)}
+  return 1/n;
+}
+function personAmt(s,name){const n=s.split.people.length||1;if(s.split.mode==='custom'){const a=parseFloat(s.split.amounts?.[name]);if(!isNaN(a))return a}return s.price/n}
+const monthlyFull=s=>conv(s.price,s.cur)*factor(s);
+const monthlyMine=s=>monthlyFull(s)*portion(s);
+const counted=s=>active(s)&&!inTrial(s);
+function payerFor(s,d){if(!s.split)return'You';if(s.split.rotate){const i=(d.getFullYear()*12+d.getMonth())%s.split.people.length;return s.split.people[i]}return s.split.payer||'You'}
+function periodKey(s){const l=lastCharge(s);return l?ymd(l):(nextCharge(s)?ymd(nextCharge(s)):s.anchor)}
+function paidMap(s){const k=periodKey(s);s.split.paid=s.split.paid||{};s.split.paid[k]=s.split.paid[k]||{};return s.split.paid[k]}
+function balances(){
+  let owed=0,owe=0;const owedL=[],oweL=[];
+  for(const s of S.subs){if(!s.split||!active(s))continue;const k=periodKey(s);const payer=payerFor(s,P(k));const pm=(s.split.paid||{})[k]||{};
+    if(payer==='You'){for(const p of s.split.people){if(p==='You'||pm[p])continue;const a=conv(personAmt(s,p),s.cur);owed+=a;owedL.push({p,s,a})}}
+    else if(!pm.You){const a=conv(personAmt(s,'You'),s.cur);owe+=a;oweL.push({p:payer,s,a})}}
+  return{owed,owe,owedL,oweL};
+}
+function monthEvents(y,m){
+  const from=new Date(y,m,1),to=new Date(y,m+1,0);const ev=[];
+  for(const s of S.subs){for(const d of occurrences(s,from,to)){
+    const isTrial=s.trial&&ymd(d)===s.trial.ends&&P(s.trial.ends)>=T;
+    const full=conv(s.price,s.cur);ev.push({d,s,type:isTrial?'trial':'charge',full,mine:full*portion(s)})}}
+  return ev.sort((a,b)=>a.d-b.d);
+}
+function monthTotals(y,m){const ev=monthEvents(y,m).filter(e=>e.type==='charge'&&!inTrial(e.s));let full=0,mine=0,left=0;
+  for(const e of ev){full+=e.full;mine+=e.mine;if(e.d>=T)left+=e.mine}return{full,mine,left,ev}}
+const myMonthly=()=>S.subs.filter(counted).reduce((a,s)=>a+monthlyMine(s),0);
+const fullMonthly=()=>S.subs.filter(counted).reduce((a,s)=>a+monthlyFull(s),0);
+function trialsSoon(days=7){return S.subs.filter(s=>inTrial(s)&&dd(T,P(s.trial.ends))<=days)}
+function studentFor(s){if(s.onStudent||!active(s)||inTrial(s))return null;const c=catOf(s.name);if(!c||c.st==null)return null;const stPrice=conv(c.st,'USD');const cur=monthlyFull(s);
+  if(s.cycle!=='month')return cur>stPrice?{price:c.st,save:(cur-stPrice)*12,how:c.stHow}:null;
+  return cur-stPrice>0.5?{price:c.st,save:(cur-stPrice)*12,how:c.stHow}:null}
+function studentSavings(){return S.subs.reduce((a,s)=>{const x=studentFor(s);return a+(x?x.save:0)},0)}
+function totalSpent(s){const from=s.startedAt?P(s.startedAt):addD(T,-365);return occurrences(s,from,T).length*conv(s.price,s.cur)*portion(s)}
+function usageNow(s){return(s.usage||{})[ym(T)]}
+function usageVerdict(s){const u=s.usage||{};const keys=Object.keys(u).sort().slice(-3);const vals=keys.map(k=>u[k]);
+  if(!vals.length)return null;const no=vals.filter(v=>v==='no').length,yes=vals.filter(v=>v==='yes').length;
+  if(vals[vals.length-1]==='no')return{level:'bad',text:'Not used last check-in'};if(no>=2)return{level:'bad',text:'Mostly unused'};if(yes===vals.length)return{level:'good',text:'Used every month'};return{level:'neutral',text:'Used sometimes'}}
+function hikeFor(s){if(!active(s))return null;const c=catOf(s.name);if(!c||!c.hike)return null;if((S.hikeDismissed||[]).includes(s.id))return null;if(s.cur===c.hike.cur&&Math.abs(s.price-c.hike.from)<0.01)return c.hike;return null}
+const color=s=>(catOf(s.name)||{}).col||hashCol(s.name);
+function hashCol(n){let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h} 45% 42%)`}
+const av=(name,col)=>`<span class="av" style="background:${col||hashCol(name)}">${esc(String(name).trim()[0]||'?').toUpperCase()}</span>`;
+function needsCheckin(){return S.subs.filter(s=>counted(s)&&!usageNow(s))}
+function savedThisYear(){const y=T.getFullYear();return(S.savings||[]).filter(x=>P(x.date).getFullYear()===y).reduce((a,x)=>a+x.amt,0)}
+function addSaving(amt,why){S.savings=S.savings||[];S.savings.push({date:ymd(T),amt:Math.round(amt*100)/100,why})}
+
+/* notifications generated from data */
+function notifications(){
+  const out=[];
+  for(const s of S.subs){if(inTrial(s)){const n=dd(T,P(s.trial.ends));if(n<=3)out.push({id:'tr'+s.id+s.trial.ends,kind:'trial',s,title:`${s.name} trial ends ${n===0?'today':n===1?'tomorrow':'in '+n+' days'}`,body:`Cancel by ${fd(P(s.trial.cancelBy))} to skip ${money(s.price,s.cur)}/${s.cycle==='year'?'yr':'mo'}.`})}}
+  for(const s of S.subs){if(!counted(s))continue;const n=nextCharge(s);if(!n)continue;const k=dd(T,n);const rem=s.reminders||S.settings.rem;if(k<=Math.max(...rem,0)&&rem.some(r=>r>=k))out.push({id:'ch'+s.id+ymd(n),kind:'charge',s,title:`${s.name} renews ${k===0?'today':k===1?'tomorrow':'in '+k+' days'}`,body:`${money(s.price,s.cur)} · ${cycleWord(s)}`})}
+  const b=balances();for(const o of b.oweL)out.push({id:'owe'+o.s.id+periodKey(o.s),kind:'owe',s:o.s,title:`You owe ${o.p} ${M(o.a)}`,body:`${o.s.name} · ${o.s.split.group?groupName(o.s.split.group):'shared'}`});
+  if(S.settings.digest){const wk=S.subs.flatMap(s=>occurrences(s,T,addD(T,6)).map(d=>({s,d}))).filter(x=>!(x.s.trial&&ymd(x.d)===x.s.trial.ends));
+    if(wk.length)out.push({id:'dg'+ymd(T),kind:'digest',title:`Your week: ${wk.length} charge${wk.length>1?'s':''} · ${M(wk.reduce((a,x)=>a+conv(x.s.price,x.s.cur)*portion(x.s),0))}`,body:wk.slice(0,4).map(x=>`${x.s.name.split(' ')[0]} ${x.d.toLocaleDateString('en-US',{weekday:'short'})}`).join(', ')})}
+  for(const g of S.groups||[])for(const f of (g.feed||[]).slice(0,2))out.push({id:'gf'+g.id+f.t+f.m,kind:'group',title:f.m,body:`${g.name} · ${rel(P(f.t))}`});
+  return out.filter(n=>!UI.dismissed[n.id]);
+}
+const cycleWord=s=>s.cycle==='year'?'yearly':s.cycle==='week'?'weekly':'monthly';
+const per=s=>s.cycle==='year'?'/yr':s.cycle==='week'?'/wk':'/mo';
+const groupName=id=>((S.groups||[]).find(g=>g.id===id)||{}).name||'';
+const sub=id=>S.subs.find(s=>s.id===id);
+
+/* ---------- icons ---------- */
+const I={
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ me:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ eyeoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.5-.6 4.9-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--muted);flex:none"><path d="M9 6l6 6-6 6"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+ sms:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ logo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ finger:'<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 11v4c0 2 1 4 2 5M8.5 8.5A5 5 0 0 1 17 12v2M7 12v2c0 3 1 5 3 7M17 17c0 1.5.5 2.5 1 3.5M5 9a8 8 0 0 1 14 0M4 13v1"/></svg>',
+};
+
+/* ---------- render helpers ---------- */
+function top(title,{back=false,right=''}={}){
+  return`<div class="top">${back?`<button class="ibtn" data-a="back" aria-label="Back">${I.back}</button>`:''}${back?`<h2>${title}</h2>`:`<h1>${title}</h1>`}${right||(back?'<span style="width:40px;flex:none"></span>':'')}</div>`}
+function headerIcons(){const n=notifications().length;return`<button class="ibtn" data-a="hide" aria-label="${S.settings.hide?'Show amounts':'Hide amounts'}">${S.settings.hide?I.eyeoff:I.eye}</button><button class="ibtn" data-a="push" data-x="notifs" aria-label="Notifications">${I.bell}${n?`<span class="badge">${n}</span>`:''}</button>`}
+function subTags(s){
+  const t=[];
+  if(s.status==='cancelled')t.push(`<span class="tag neutral">Cancelled ${s.endedAt?fs(P(s.endedAt)):''}</span>`);
+  if(inTrial(s))t.push(`<span class="tag trial">Trial · cancel by ${fs(P(s.trial.cancelBy))}</span>`);
+  if((s.pauses||[]).some(p=>P(p.to)>=T))t.push(`<span class="tag neutral">Paused ${fs(P(s.pauses.find(p=>P(p.to)>=T).from))} – ${fs(P(s.pauses.find(p=>P(p.to)>=T).to))}</span>`);
+  const st=studentFor(s);if(st)t.push(`<span class="tag acc">Student plan: ${st.price===0?'free':money(st.price,'USD')}</span>`);
+  if(s.onStudent)t.push(`<span class="tag good">Student price</span>`);
+  if(s.split&&active(s))t.push(`<span class="tag shared">Shared by ${s.split.people.length} · you pay ${money(personAmt(s,'You'),s.cur)}</span>`);
+  const u=usageVerdict(s);if(u&&u.level==='bad'&&counted(s))t.push(`<span class="tag bad">${u.text}</span>`);
+  return t.join('');
+}
+function subRow(s,extraRight){
+  const n=nextCharge(s);const tr=inTrial(s);
+  const line=s.status==='cancelled'?'Ended':tr?`Trial ends ${fs(P(s.trial.ends))} · then ${money(s.price,s.cur)}${per(s)}`:n?`${cycleWord(s)[0].toUpperCase()+cycleWord(s).slice(1)} · ${fs(n)}`:'No upcoming charge';
+  return`<button class="row" data-a="push" data-x="detail" data-y="${s.id}">${av(s.name,color(s))}<div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${line}</div><div>${subTags(s)}</div></div>
+   <div class="r"><div class="amt">${tr?money(0,s.cur):money(s.price,s.cur)}</div><div class="s">${extraRight??(n&&active(s)?relShort(n):'')}</div></div></button>`}
+function seg(items,cur,act){return`<div class="seg" role="tablist">${items.map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="${act}" data-x="${k}">${l}</button>`).join('')}</div>`}
+function toggle(on,act,x='',label=''){return`<button class="toggle ${on?'on':''}" data-a="${act}" data-x="${x}" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"></button>`}
+function setRow(title,sub,right,act,x){return`<button class="row" ${act?`data-a="${act}" data-x="${x||''}"`:''}><div class="grow"><div class="t">${title}</div>${sub?`<div class="s">${sub}</div>`:''}</div>${right?`<div class="r small muted">${right}</div>`:''}${act?I.chev:''}</button>`}
+function setRowT(title,sub,on,act,x){return`<div class="row"><div class="grow"><div class="t">${title}</div>${sub?`<div class="s">${sub}</div>`:''}</div>${toggle(on,act,x,title)}</div>`}
+
+/* ---------- welcome & onboarding ---------- */
+function vWelcome(){
+  return`<div class="app"><div class="welcome">
+   <div class="mark">${I.logo}</div>
+   <div class="stack" style="gap:10px"><h1 style="font-size:36px;line-height:1.05">Every subscription, on one calendar.</h1>
+   <p class="muted">Catch free trials before they charge, split costs with friends, and see what you really pay.</p></div>
+   <div class="card tight">
+    <div class="row"><div class="grow"><div class="t">Stays on your phone</div><div class="s">No account. Only shared groups sync, if you want.</div></div></div>
+    <div class="row"><div class="grow"><div class="t">Reminders that actually arrive</div><div class="s">A check for the phone settings that block them.</div></div></div>
+    <div class="row"><div class="grow"><div class="t">Made for students</div><div class="s">Trials, student plans, term breaks and splitting.</div></div></div>
+   </div>
+   <div class="stack">
+    <button class="btn pri block" data-a="startDemo">Try it with example data</button>
+    <button class="btn block" data-a="startFresh">Start fresh with my own subs</button>
+    <p class="small muted" style="text-align:center">Free. No ads. No sign-up.<br>This is a clickable prototype: data stays in this browser, and you can switch between example data and a fresh start any time in Me.</p>
+   </div></div></div>`}
+function vOnb(){
+  const o=UI.onb;const prog=`<div class="dotsprog">${[1,2,3,4].map(i=>`<i class="${i<=o.step?'on':''}"></i>`).join('')}</div>`;
+  const head=`<div class="top">${`<button class="ibtn" data-a="onbBack" aria-label="Back">${I.back}</button>`}<div style="flex:1">${prog}</div><span class="small muted num">${o.step} of 4</span></div>`;
+  let body='';
+  if(o.step===1){
+    body=`<h1>Your money</h1><p class="muted">Totals show in this currency. You can change it later.</p>
+    <div class="field"><span>Currency</span><div class="chips">${Object.keys(RATES).map(c=>`<button class="chip ${o.cur===c?'on':''}" data-a="onbCur" data-x="${c}">${c}</button>`).join('')}</div><span class="xs">${esc(CUR_NAME[o.cur])}. Subs billed in other currencies are converted with sample rates in this prototype.</span></div>
+    <label class="field"><span>Monthly allowance (optional)</span><input class="inp num" id="onb-allow" inputmode="decimal" placeholder="${SYM[o.cur]} per month" value="${esc(o.allowance)}" data-bind="onb.allowance"></label>
+    <p class="xs muted">Shows your subs as a share of it. It never leaves your phone.</p>
+    <button class="btn pri block" data-a="onbNext">Continue</button><button class="link" data-a="onbSkipAllow">Skip allowance</button>`;
+  }else if(o.step===2){
+    const groups=['All','Streaming','Music','AI','Study','Storage','Local','Bills'];
+    const list=CAT.filter(c=>(o.chip==='All'||c.g===o.chip)&&(!o.q||c.n.toLowerCase().includes(o.q.toLowerCase())));
+    const count=Object.values(o.picked).filter(Boolean).length;
+    body=`<h1>What do you pay for?</h1><p class="muted">Tap everything you subscribe to. Prices come prefilled.</p>
+    <input class="inp" id="onb-q" placeholder="Search services" value="${esc(o.q)}" data-bind="onb.q" data-live>
+    <div class="chips">${groups.map(g=>`<button class="chip ${o.chip===g?'on':''}" data-a="onbChip" data-x="${g}">${g}</button>`).join('')}</div>
+    <div class="grid3">${list.map(c=>`<button class="pick ${o.picked[c.n]?'on':''}" data-a="onbPick" data-x="${esc(c.n)}" aria-pressed="${!!o.picked[c.n]}">${o.picked[c.n]?'<span class="chk">✓</span>':''}${av(c.n,c.col)}<span class="nm">${esc(c.n)}</span>${c.st!=null?`<span class="tag acc" style="margin:0">${c.st===0?'Student: free':'Student price'}</span>`:`<span class="xs muted">${num(c.p,c.cur||'USD')}${c.cy==='year'?'/yr':'/mo'}</span>`}</button>`).join('')||'<p class="muted">Nothing matches. You can add it by hand later.</p>'}</div>
+    <button class="btn pri block" data-a="onbNext" ${count?'':'disabled'}>Next · ${count} selected</button><p class="xs muted" style="text-align:center">Not listed? Add it by hand later.</p>`;
+  }else if(o.step===3){
+    const names=Object.keys(o.picked).filter(k=>o.picked[k]);
+    body=`<h1>When do they renew?</h1><p class="muted">Fix anything that’s off. Tick “Free trial” for trials, the date is when it ends.</p>
+    <div class="card tight">${names.map((n,i)=>{const c=catOf(n);const r=o.rows[n]||(o.rows[n]={date:td(3+i*4),trial:false});
+      return`<div class="row" style="flex-wrap:wrap">${av(n,c.col)}<div class="grow"><div class="t">${esc(n)}</div><div class="s">${num(c.p,c.cur||'USD')} ${c.cy==='year'?'/yr':'/mo'}${c.cur||o.cur==='USD'?'':' · converted to '+o.cur}</div></div>
+      <input type="date" class="inp" id="onb-d-${i}" style="width:150px;min-height:38px;padding:6px 8px" value="${r.date}" data-bind="onb.rows.${esc(n)}.date" aria-label="Renewal date for ${esc(n)}">
+      <button class="chip ${r.trial?'on':''}" style="margin-left:50px" data-a="onbTrial" data-x="${esc(n)}">${r.trial?'✓ Free trial':'Free trial?'}</button></div>`}).join('')}</div>
+    <button class="btn pri block" data-a="onbNext">Next</button>`;
+  }else{
+    const ck=o.checks;const all=ck.notif&&ck.alarms&&ck.battery;
+    body=`<h1>Make sure reminders arrive</h1><p class="muted">Some phones stop background apps, and reminders never show up. Let’s check yours.</p>
+    <div class="card tight">
+     ${chkRow('Notifications','',ck.notif,'notif')}${chkRow('Alarms & reminders','',ck.alarms,'alarms')}${chkRow('Battery saver','Can stop reminders on this phone',ck.battery,'battery')}
+     <div class="row"><div class="grow"><div class="t">Test reminder</div><div class="s">Sends one now so you can see it</div></div><button class="btn sm soft" data-a="testRem">Send test</button></div>
+    </div>
+    ${!ck.battery?brandSteps('onb'):''}
+    ${remChips(o.rem,'onbRem')}
+    <label class="field"><span>Remind me at</span><input type="time" class="inp" id="onb-time" value="${o.time}" data-bind="onb.time" style="max-width:160px"></label>
+    <div class="card tight">${setRowT('Sunday digest','What charges this week, every Sunday 8 PM',o.digest,'onbDigest')}</div>
+    <button class="btn pri block" data-a="onbFinish">${all?'Finish':'Finish anyway'}</button><button class="link" data-a="onbFinish">Do this later</button>`;
+  }
+  return`<div class="app">${head}<div class="stack" style="gap:16px;padding-top:8px">${body}</div></div>`;
+}
+function chkRow(t,s,ok,key){return`<div class="row"><div class="grow"><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div>${ok?'<span class="tag good" style="margin:0">Allowed</span>':`<button class="btn sm pri" data-a="fixCheck" data-x="${key}">${key==='battery'?'Fix':'Allow'}</button>`}</div>`}
+function brandSteps(ctx){const b=ctx==='onb'?UI.onb.brand:S.settings.brand;return`<div class="card stack" style="gap:10px"><div class="label">Fix for your phone</div>
+  <select class="inp" id="brand-${ctx}" data-bind="${ctx==='onb'?'onb':'set'}.brand" data-rr aria-label="Phone brand">${Object.keys(BRANDS).map(k=>`<option ${k===b?'selected':''}>${k}</option>`).join('')}</select>
+  <ol class="steps">${BRANDS[b].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>
+  <button class="btn sm soft" data-a="fixCheck" data-x="battery">I’ve done this</button></div>`}
+function remChips(arr,act){const opts=[[7,'7 days before'],[3,'3 days before'],[1,'1 day before'],[0,'Day of']];
+  const custom=arr.filter(x=>![7,3,1,0].includes(x));
+  return`<div class="field"><span>Remind me by default</span><div class="chips">${opts.map(([v,l])=>`<button class="chip ${arr.includes(v)?'on':''}" data-a="${act}" data-x="${v}">${l}</button>`).join('')}${custom.map(v=>`<button class="chip on" data-a="${act}" data-x="${v}">${v} days before ✕</button>`).join('')}<button class="chip" data-a="${act}" data-x="custom">+ Custom</button></div></div>`}
+
+/* ---------- Home / calendar ---------- */
+function vHome(){
+  const [y,m]=UI.calMonth.split('-').map(Number);const first=new Date(y,m-1,1);
+  const tot=monthTotals(y,m-1);const isCur=UI.calMonth===ym(T);
+  const ts=trialsSoon(7);const pct=S.settings.allowance?Math.round(myMonthly()/S.settings.allowance*100):null;
+  const cards=[];
+  if(S.mode==='demo')cards.push(`<div class="demo"><span class="grow">You’re looking at example data.</span><button data-a="askFresh">Start fresh</button></div>`);
+  for(const s of S.subs){const h=hikeFor(s);if(h)cards.push(`<div class="alert bad"><div class="grow"><b>${esc(s.name)} raised its price</b><p class="small">The current price for this plan is ${money(h.to,h.cur)}. You have ${money(h.from,h.cur)} saved.</p><div class="chips" style="margin-top:8px"><button class="btn sm pri" data-a="applyHike" data-x="${s.id}">Update to ${money(h.to,h.cur)}</button><button class="btn sm" data-a="dismissHike" data-x="${s.id}">Dismiss</button></div></div></div>`)}
+  const nc=needsCheckin();
+  if(nc.length&&T.getDate()>=1)cards.push(`<button class="alert acc" style="border:0;text-align:left;width:100%" data-a="push" data-x="checkin"><div class="grow"><b>Monthly check-in</b><p class="small">Did you actually use these this month? ${nc.length} to answer, takes 20 seconds.</p></div>${I.chev}</button>`);
+  const b=balances();
+  if(b.owe>0)cards.push(`<button class="alert trial" style="border:0;text-align:left;width:100%" data-a="setTab" data-x="subs" data-y="shared"><div class="grow"><b>You owe ${M(b.owe)}</b><p class="small">${b.oweL.map(o=>esc(o.p)+' · '+esc(o.s.name)).join(', ')}</p></div>${I.chev}</button>`);
+
+  let grid='';
+  if(UI.calMode==='month'){
+    const off=(first.getDay()+6)%7;const days=new Date(y,m,0).getDate();const ev=tot.ev.concat(monthEvents(y,m-1).filter(e=>e.type==='trial'));
+    const byDay={};for(const e of monthEvents(y,m-1)){(byDay[e.d.getDate()]=byDay[e.d.getDate()]||[]).push(e)}
+    let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
+    for(let d=1;d<=days;d++){const date=new Date(y,m-1,d);const k=ymd(date);const es=byDay[d]||[];
+      cells+=`<button class="${k===ymd(T)?'today':''} ${k===UI.selDay?'sel':''} ${date<T?'past':''}" data-a="selDay" data-x="${k}" aria-label="${fd(date)}, ${es.length} event${es.length===1?'':'s'}">${d}<span class="dots">${es.slice(0,3).map(e=>`<i class="${e.type==='trial'?'tr':''}"></i>`).join('')}</span></button>`}
+    const sel=P(UI.selDay);const selEv=sel.getMonth()===m-1&&sel.getFullYear()===y?(byDay[sel.getDate()]||[]):[];
+    grid=`<div class="card"><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div>
+     <div class="legend" style="margin-top:10px"><span><i></i>Charge</span><span><i class="tr"></i>Trial ends</span></div></div>
+     <div class="label" style="padding-top:4px">${fd(sel).toUpperCase()} · ${selEv.length} ${selEv.length===1?'EVENT':'EVENTS'}</div>
+     <div class="card tight">${selEv.length?selEv.map(e=>subRow(e.s,e.type==='trial'?'Trial ends':rel(e.d))).join(''):`<div class="empty small">Nothing on this day.</div>`}</div>`;
+  }else{
+    const items=S.subs.filter(active).map(s=>{const n=nextCharge(s);const tr=inTrial(s);return{s,d:tr?P(s.trial.ends):n}}).filter(x=>x.d).sort((a,b)=>a.d-b.d);
+    const bucket=d=>{const n=dd(T,d);if(n===0)return'Today';if(n<=7)return'This week';if(d.getMonth()===T.getMonth()&&d.getFullYear()===T.getFullYear())return'Later this month';if(n<=62)return'Next month';return'Later'};
+    let last='';let html='';for(const it of items){const bk=bucket(it.d);if(bk!==last){html+=`<div class="tl-h">${bk}</div>`;last=bk}html+=subRow(it.s,inTrial(it.s)?'Trial ends '+relShort(it.d).toLowerCase():relShort(it.d))}
+    grid=`<div class="card tight">${html||'<div class="empty">No upcoming charges. Add a subscription with the + tab.</div>'}</div>`;
+  }
+  return`<div class="app">${top(UI.calMode==='month'?fm(first).split(' ')[0]+' <span class="muted" style="font-weight:600">'+y+'</span>':'Coming up',{right:headerIcons()})}
+  <div class="stack">
+   ${cards.join('')}
+   <div class="grid2">
+    <div class="statcard"><span class="label">${UI.calMode==='month'?'Due in '+first.toLocaleDateString('en-US',{month:'long'}):'Due this month'}</span><span class="big">${M(UI.calMode==='month'?tot.mine:monthTotals(T.getFullYear(),T.getMonth()).mine)}</span><span class="xs muted">your share · ${M(UI.calMode==='month'?tot.full:monthTotals(T.getFullYear(),T.getMonth()).full)} before splits</span></div>
+    <div class="statcard"><span class="label">Left to pay</span><span class="big">${M(isCur||UI.calMode!=='month'?monthTotals(T.getFullYear(),T.getMonth()).left:(first>T?tot.mine:0))}</span><span class="xs muted">${isCur||UI.calMode!=='month'?'from today to month end':first>T?'whole month ahead':'month is over'}</span></div>
+    <button class="statcard" data-a="push" data-x="trials"><span class="small" style="font-weight:700;color:var(--trial)">${ts.length?ts.length+(ts.length>1?' trials end soon':' trial ends soon'):'No trials ending soon'}</span><span class="xs muted">Trials board</span></button>
+    <button class="statcard" data-a="push" data-x="allowance"><span class="small" style="font-weight:700;color:var(--accent)">${pct!=null?pct+'% of allowance':'Set an allowance'}</span><span class="xs muted">Allowance</span></button>
+   </div>
+   <div class="split">${seg([['month','Month'],['timeline','Timeline']],UI.calMode,'calMode')}
+    ${UI.calMode==='month'?`<div style="display:flex;gap:6px;flex:none"><button class="ibtn" data-a="calNav" data-x="-1" aria-label="Previous month">${I.back}</button><button class="ibtn" data-a="calNav" data-x="1" aria-label="Next month" style="transform:scaleX(-1)">${I.back}</button></div>`:''}</div>
+   ${grid}
+  </div></div>`;
+}
+
+/* ---------- Subs ---------- */
+function vSubs(){
+  const right=headerIcons();
+  if(UI.seg==='shared')return`<div class="app">${top('Subscriptions',{right})}<div class="stack">${seg([['all','All · '+S.subs.filter(active).length],['shared','Shared · '+S.subs.filter(s=>s.split&&active(s)).length]],'shared','seg')}${sharedBody()}</div></div>`;
+  let list=S.subs.slice();const q=UI.q.trim().toLowerCase();
+  if(q)list=list.filter(s=>s.name.toLowerCase().includes(q)||s.cat.toLowerCase().includes(q)||String(s.price).includes(q)||(s.notes||'').toLowerCase().includes(q));
+  const f=UI.filter;
+  list=list.filter(s=>f==='all'?active(s):f==='trials'?inTrial(s):f==='shared'?s.split&&active(s):f==='student'?!!studentFor(s)||s.onStudent:f==='unused'?counted(s)&&usageVerdict(s)?.level==='bad':f==='bills'?s.cat==='Bills'&&active(s):f==='ended'?!active(s):true);
+  const sorters={next:(a,b)=>((nextCharge(a)||new Date(9e15))-(nextCharge(b)||new Date(9e15))),price:(a,b)=>monthlyFull(b)-monthlyFull(a),name:(a,b)=>a.name.localeCompare(b.name)};
+  list.sort(sorters[UI.sort]);
+  const full=fullMonthly(),mine=myMonthly();const tr=S.subs.filter(inTrial);
+  return`<div class="app">${top('Subscriptions',{right})}<div class="stack">
+   ${seg([['all','All · '+S.subs.filter(active).length],['shared','Shared · '+S.subs.filter(s=>s.split&&active(s)).length]],'all','seg')}
+   <div class="grid2"><div class="statcard"><span class="label">Per month</span><span class="big">${M(full)}</span><span class="xs muted">You pay ${M(mine)} after splits</span></div>
+    <div class="statcard"><span class="label">Per year</span><span class="big">${M(full*12)}</span><span class="xs muted">Trials not counted</span></div></div>
+   <div class="grid3">
+    <button class="tile" data-a="push" data-x="trials"><b>Trials</b><span class="xs muted">${tr.length} active</span></button>
+    <button class="tile" data-a="push" data-x="student"><b>Student plans</b><span class="xs muted">Save ${M(studentSavings())}/yr</span></button>
+    <button class="tile" data-a="push" data-x="break"><b>Break planner</b><span class="xs muted">${S.settings.termEnd?fs(addD(P(S.settings.termEnd),1))+' – '+fs(addD(P(S.settings.termStart),-1)):'Set term dates'}</span></button>
+   </div>
+   <label style="position:relative;display:block"><span style="position:absolute;left:12px;top:13px;color:var(--muted)">${I.search}</span><input class="inp" id="subs-q" style="padding-left:38px" placeholder="Search by name, category or price" value="${esc(UI.q)}" data-bind="ui.q" data-live aria-label="Search subscriptions"></label>
+   <div class="chips">${[['all','Active'],['trials','Trials'],['shared','Shared'],['student','Student deals'],['unused','Unused'],['bills','Bills'],['ended','Ended']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="filter" data-x="${k}">${l}</button>`).join('')}</div>
+   <div class="split"><span class="label">${UI.sort==='next'?'Next charge first':UI.sort==='price'?'Most expensive first':'A to Z'}</span>
+    <select class="inp" id="subs-sort" style="width:auto;min-height:34px;padding:4px 8px" data-bind="ui.sort" data-rr aria-label="Sort"><option value="next" ${UI.sort==='next'?'selected':''}>Next charge</option><option value="price" ${UI.sort==='price'?'selected':''}>Price</option><option value="name" ${UI.sort==='name'?'selected':''}>Name</option></select></div>
+   <div class="card tight">${list.map(s=>subRow(s)).join('')||`<div class="empty">${S.subs.length?'Nothing matches.':'No subscriptions yet.'}<br><button class="btn sm soft" style="margin-top:10px" data-a="setTab" data-x="add">Add your first one</button></div>`}</div>
+  </div></div>`;
+}
+function sharedBody(){
+  const b=balances();const shared=S.subs.filter(s=>s.split&&active(s));
+  return`<div class="grid2"><div class="statcard"><span class="label">Owed to you</span><span class="big" style="color:var(--good)">${M(b.owed)}</span><span class="xs muted">${b.owedL.map(o=>esc(o.p)+' · '+esc(o.s.name.split(' ')[0])).join(', ')||'All settled'}</span></div>
+   <div class="statcard"><span class="label">You owe</span><span class="big" style="color:${b.owe?'var(--trial)':'inherit'}">${M(b.owe)}</span><span class="xs muted">${b.oweL.map(o=>esc(o.p)+' · '+esc(o.s.name.split(' ')[0])).join(', ')||'Nothing'}</span></div></div>
+   <div class="label">Shared subscriptions</div>
+   <div class="card tight">${shared.map(s=>{const k=periodKey(s);const pm=(s.split.paid||{})[k]||{};const payer=payerFor(s,P(k));const paidN=s.split.people.filter(p=>pm[p]||p===payer).length;
+     const iOwe=payer!=='You'&&!pm.You;
+     return`<div style="border-bottom:1px solid var(--line)"><button class="row" style="border:0" data-a="push" data-x="split" data-y="${s.id}">${av(s.name,color(s))}<div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${payer==='You'?'You pay':esc(payer)+' pays'} · split ${s.split.people.length} ways${s.split.rotate?' · rotates':''}${s.split.group?' · '+esc(groupName(s.split.group)):''}</div></div><div class="r"><div class="amt">${money(personAmt(s,'You'),s.cur)}</div><div class="s">${cycleWord(s)}</div></div></button>
+     <div class="split" style="padding:0 16px 12px"><div style="display:flex">${s.split.people.map(p=>`<span class="av sm" title="${esc(p)}" style="${pm[p]||p===payer?'background:var(--good-soft);color:var(--good)':''};margin-right:-6px">${esc(p[0])}</span>`).join('')}</div>
+     ${iOwe?`<button class="btn sm pri" data-a="markPaid" data-x="${s.id}" data-y="You">Mark paid</button>`:`<span class="small muted">${fmy(P(k)).split(' ')[0]}: ${paidN} of ${s.split.people.length} paid</span>`}</div></div>`}).join('')||'<div class="empty small">No shared subscriptions yet.</div>'}</div>
+   <div class="label">Groups</div>
+   <div class="card tight">${(S.groups||[]).map(g=>`<button class="row" data-a="push" data-x="group" data-y="${g.id}">${av(g.name,'var(--shared)')}<div class="grow"><div class="t">${esc(g.name)}</div><div class="s">${g.members.length} people · ${g.synced?'synced':'on this phone only'}</div></div>${I.chev}</button>`).join('')||'<div class="empty small">No groups yet.</div>'}</div>
+   <div class="grid3"><button class="btn soft" data-a="newGroup">New group</button><button class="btn" data-a="newShared">New shared sub</button><button class="btn" data-a="push" data-x="join">Join with a link</button></div>`;
+}
+
+/* ---------- Add ---------- */
+function vAdd(){
+  const q=UI.addQ.trim().toLowerCase();const list=CAT.filter(c=>!q||c.n.toLowerCase().includes(q)||c.c.toLowerCase().includes(q));
+  return`<div class="app">${top('Add a subscription',{right:headerIcons()})}<div class="stack">
+   <div class="grid3">
+    <button class="tile" data-a="push" data-x="scan">${I.scan}<b>Scan a screenshot</b><span class="xs muted">Receipts, bank apps</span></button>
+    <button class="tile" data-a="push" data-x="sms">${I.sms}<b>Paste a bank SMS</b><span class="xs muted">Card or bKash alerts</span></button>
+    <button class="tile" data-a="newForm">${I.pen}<b>Add custom</b><span class="xs muted">Anything not listed</span></button>
+   </div>
+   <label style="position:relative;display:block"><span style="position:absolute;left:12px;top:13px;color:var(--muted)">${I.search}</span><input class="inp" id="add-q" style="padding-left:38px" placeholder="Search ${CAT.length} services and bills" value="${esc(UI.addQ)}" data-bind="ui.addQ" data-live aria-label="Search services"></label>
+   <div class="label">${q?'Results':'Popular with students'}</div>
+   <div class="card tight">${list.map(c=>{const has=S.subs.some(s=>active(s)&&s.name.toLowerCase().startsWith(c.n.toLowerCase().split(' ')[0]));return`<button class="row" data-a="tmpl" data-x="${esc(c.n)}">${av(c.n,c.col)}<div class="grow"><div class="t">${esc(c.n)}</div><div class="s">${esc(c.tip)}</div>${has?'<span class="tag neutral">Already tracked</span>':''}</div><div class="r small muted num">${num(c.p,c.cur||'USD')}${c.cy==='year'?'/yr':'/mo'}</div></button>`}).join('')||'<div class="empty">Not in the list. <button class="link" data-a="newForm">Add it by hand</button></div>'}</div>
+  </div></div>`;
+}
+
+/* ---------- Insights ---------- */
+function vInsights(){
+  const year=UI.insMode==='year';const mult=year?12:1;
+  const mine=myMonthly(),full=fullMonthly();const al=S.settings.allowance;
+  const months=[];for(let i=0;i<12;i++){const d=addM(new Date(T.getFullYear(),T.getMonth(),1),i);const v=monthEvents(d.getFullYear(),d.getMonth()).filter(e=>e.type==='charge'&&!inTrial(e.s)).reduce((a,e)=>a+e.mine,0);months.push({d,v})}
+  const mx=Math.max(...months.map(x=>x.v),1);const hi=months.reduce((a,b)=>b.v>a.v?b:a,months[0]);
+  const cats={};for(const s of S.subs.filter(counted))cats[s.cat]=(cats[s.cat]||0)+monthlyMine(s);
+  const catL=Object.entries(cats).sort((a,b)=>b[1]-a[1]);const cmx=Math.max(...catL.map(x=>x[1]),1);
+  const y=T.getFullYear();const hikes=S.subs.flatMap(s=>(s.history||[]).filter(h=>P(h.date).getFullYear()===y).map(h=>({s,h})));
+  const hikeTot=hikes.reduce((a,x)=>a+conv(x.h.to-x.h.from,x.s.cur)*factor(x.s),0);
+  const unused=S.subs.filter(s=>counted(s)&&usageVerdict(s)?.level==='bad');const unusedCost=unused.reduce((a,s)=>a+monthlyMine(s),0);
+  const g=S.settings.goal;const saved=savedThisYear();const gp=g&&g.target?Math.min(100,Math.round(saved/g.target*100)):0;
+  const wrappedOpen=T.getMonth()===11;
+  return`<div class="app">${top('Insights',{right:headerIcons()})}<div class="stack">
+   ${seg([['month','Month'],['year','Year']],UI.insMode,'insMode')}
+   <div class="hero"><div class="label" style="color:inherit;opacity:.75">${year?'Per year':T.toLocaleDateString('en-US',{month:'long'}).toUpperCase()} · you pay</div><div class="big" style="font-size:38px">${M(mine*mult)}</div><p class="small muted">${M(full*mult)} before splits · ${S.subs.filter(counted).length} subscriptions</p>
+    ${al?`<div style="margin-top:12px"><div class="split small"><span>${Math.round(mine/al*100)}% of your ${M(al*mult)} allowance</span><span>${M(Math.max(0,al-mine)*mult)} left</span></div><div class="bar" style="margin-top:6px;background:rgba(255,255,255,.25)"><i style="width:${Math.min(100,mine/al*100)}%;background:var(--on-accent)"></i></div></div>`:''}</div>
+   <div class="card stack" style="gap:6px"><div class="label">Next 12 months</div><p class="small">Heaviest: <b>${hi.d.toLocaleDateString('en-US',{month:'long'})}</b>, ${M(hi.v)}</p>
+    <div class="bars">${months.map(x=>`<div class="b ${x===hi?'hi':''}" title="${fmy(x.d)}: ${M(x.v)}"><i style="height:${Math.max(3,x.v/mx*100)}%"></i><span>${x.d.toLocaleDateString('en-US',{month:'narrow'})}</span></div>`).join('')}</div>
+    <p class="xs muted">Your share after splits. Trials not counted.</p></div>
+   <div class="card stack" style="gap:10px"><div class="label">Where it goes</div>${catL.map(([c,v])=>`<div><div class="split small"><span>${esc(c)}</span><b class="num">${M(v*mult)}</b></div><div class="bar" style="margin-top:4px"><i style="width:${v/cmx*100}%"></i></div></div>`).join('')||'<p class="muted small">No paid subscriptions yet.</p>'}</div>
+   <button class="card stack" style="gap:8px;text-align:left" data-a="push" data-x="worth"><div class="split"><span class="label">Worth it?</span>${I.chev}</div>
+    ${unused.length?`<p><b>${unused.length} sub${unused.length>1?'s':''} barely used</b> · ${M(unusedCost*mult)}${year?'/yr':'/mo'}</p><p class="small muted">${unused.map(s=>esc(s.name)).join(', ')}</p>`:`<p class="small muted">Answer the monthly check-in to see which subs earn their price.</p>`}</button>
+   <div class="card tight"><div class="split" style="padding:12px 16px 4px"><span class="label">Price hikes this year</span><b class="num" style="color:var(--bad)">+${M(hikeTot)}/mo</b></div>
+    ${hikes.map(x=>`<div class="row"><div class="grow"><div class="t">${esc(x.s.name)}</div><div class="s">${P(x.h.date).toLocaleDateString('en-US',{month:'long'})} · ${money(x.h.from,x.s.cur)} → ${money(x.h.to,x.s.cur)}</div></div><div class="r amt num" style="color:var(--bad)">+${money(x.h.to-x.h.from,x.s.cur)}</div></div>`).join('')||'<div class="empty small">No price changes this year.</div>'}</div>
+   <button class="card stack" style="gap:8px;text-align:left" data-a="push" data-x="goal"><div class="split"><span class="label">Savings goal</span>${I.chev}</div>
+    <div class="split"><b>${esc(g?.name||'Set a goal')}</b><span class="num small">${M(saved)} of ${M(g?.target||0)}</span></div><div class="bar"><i style="width:${gp}%;background:var(--good)"></i></div>
+    <p class="xs muted">Money you kept by cancelling trials in time, switching to student plans and pausing over breaks.</p></button>
+   <div class="grid2">
+    <button class="statcard" data-a="push" data-x="student"><b>Save ${M(studentSavings())} a year</b><span class="xs muted">${S.subs.filter(s=>studentFor(s)).length} of your subs have student plans</span></button>
+    <button class="statcard" data-a="push" data-x="wrapped"><b>Your ${y} Wrapped</b><span class="xs muted">${wrappedOpen?'Ready to open':'Unlocks Dec 1 · see a preview'}</span></button>
+    <button class="statcard" data-a="startAudit"><b>Run a sub audit</b><span class="xs muted">Keep, pause or cancel, one by one</span></button>
+    <button class="statcard" data-a="push" data-x="summary"><b>Share a summary</b><span class="xs muted">For parents or whoever pays</span></button>
+   </div>
+  </div></div>`;
+}
+
+/* ---------- Me ---------- */
+function vMe(){
+  const st=S.settings;const fixes=Object.values(st.checks).filter(x=>!x).length;
+  return`<div class="app">${top('Me',{right:headerIcons()})}<div class="stack">
+   <p class="small muted">Everything is saved on this device. No account.</p>
+   <div class="label">Money</div><div class="card tight">
+    <label class="row"><div class="grow"><div class="t">Currency</div><div class="s">Totals convert to this</div></div><select class="inp" id="me-cur" style="width:auto;min-height:36px;padding:4px 8px" data-bind="set.cur" data-rr>${Object.keys(RATES).map(c=>`<option ${c===st.cur?'selected':''}>${c}</option>`).join('')}</select></label>
+    ${setRow('Monthly allowance','Edit, per-semester view, cap alert',st.allowance?M(st.allowance):'Not set','push','allowance')}
+    <label class="row"><div class="grow"><div class="t">Your payment handle</div><div class="s">Added to nudge messages (bKash, UPI, PayPal…)</div></div><input class="inp" id="me-pay" style="width:150px;min-height:36px" placeholder="bKash 01…" value="${esc(st.payHandle)}" data-bind="set.payHandle"></label>
+   </div>
+   <div class="label">Reminders</div><div class="card tight">
+    ${setRow('Reminder check',fixes?fixes+' fix needed':'Everything allowed',fixes?'<span class="tag bad" style="margin:0">Fix</span>':'<span class="tag good" style="margin:0">OK</span>','push','remcheck')}
+    ${setRow('Default reminders',remText(st.rem)+' · '+st.time,'','push','remdefaults')}
+    ${setRowT('Sunday digest','This week’s charges, Sundays 8 PM',st.digest,'setToggle','digest')}
+    ${setRow('Notifications','Preview what you’ll get',notifications().length+' now','push','notifs')}
+   </div>
+   <div class="label">Student tools</div><div class="card tight">
+    ${setRow('Break planner','Pause subs over breaks and exams',st.termEnd?fs(addD(P(st.termEnd),1))+' – '+fs(addD(P(st.termStart),-1)):'','push','break')}
+    ${setRow('Student plans','',`Save ${M(studentSavings())}/yr`,'push','student')}
+    ${setRow('Trials board','',S.subs.filter(inTrial).length+' active','push','trials')}
+    ${setRow('Monthly check-in','Are you using what you pay for?',needsCheckin().length?needsCheckin().length+' to answer':'Done','push','checkin')}
+   </div>
+   <div class="label">Privacy & look</div><div class="card tight">
+    ${setRowT('App lock','Fingerprint or PIN when you open the app',st.lock,'setLock')}
+    ${st.lock?setRow('Lock now','Try the lock screen','','lockNow'):''}
+    ${setRowT('Hide amounts','Blur every price and total',st.hide,'hide')}
+    <div class="row"><div class="grow"><div class="t">Theme</div></div>${seg([['system','Auto'],['light','Light'],['dark','Dark']],st.theme,'theme')}</div>
+    ${setRow('Home screen widgets','Preview','','push','widgets')}
+   </div>
+   <div class="label">Shared groups</div><div class="card tight">
+    ${setRow(st.signedIn?'Signed in with Google':'Sign in with Google',st.signedIn?'Shared groups can sync':'Only needed to sync shared groups','',st.signedIn?'signOut':'signIn')}
+   </div>
+   <div class="label">Your data</div><div class="card tight">
+    ${setRow('Export backup file','Copy your data as JSON','','push','backup')}
+    ${setRow('Restore from a backup','Paste or pick a backup file','','push','restore')}
+    ${setRow('Add to Google Calendar / iCal','Export charges and trial deadlines','','push','ics')}
+    ${S.mode==='demo'?setRow('Start fresh','Clear the example data and set up your own','','askFresh'):setRow('Load example data','Replace your data with the example set','','askDemo')}
+    <button class="row" data-a="askDelete"><div class="grow"><div class="t" style="color:var(--bad)">Delete all data</div></div></button>
+   </div>
+   <p class="xs muted" style="text-align:center">Subwise prototype · exchange rates are fixed samples · no data leaves this browser</p>
+  </div></div>`;
+}
+const remText=a=>a.length?a.slice().sort((x,y)=>y-x).map(x=>x===0?'day of':x+' day'+(x>1?'s':'')+' before').join(', '):'Off';
+
+/* ---------- sheets ---------- */
+const SHEETS={};
+SHEETS.detail=({y})=>{const s=sub(y);if(!s)return'';const n=nextCharge(s);const st=studentFor(s);const u=usageVerdict(s);
+  const hist=[...(s.history||[])].sort((a,b)=>b.date.localeCompare(a.date));
+  return`${top('',{back:true,right:`<button class="ibtn" data-a="editSub" data-x="${s.id}" aria-label="Edit">${I.pen}</button>`})}<div class="stack">
+  <div class="split" style="justify-content:flex-start;gap:14px">${av(s.name,color(s)).replace('class="av"','class="av" style="width:54px;height:54px;font-size:22px;border-radius:16px;background:'+color(s)+'"')}<div><h2>${esc(s.name)}</h2><p class="muted small">${esc(s.plan||'')}${s.plan?' · ':''}${esc(s.cat)}</p></div></div>
+  <div class="card"><div class="big">${money(s.price,s.cur)}</div><p class="muted small">${s.cycle==='year'?'per year':s.cycle==='week'?'per week':'per month'}${s.cur!==main()?' · ≈ '+M(conv(s.price,s.cur)):''}${s.split?' · you pay '+money(personAmt(s,'You'),s.cur):''}</p>
+   <div>${subTags(s)}</div>
+   <div class="split" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><span>${inTrial(s)?'Trial ends '+fd(P(s.trial.ends)):n?'Next charge '+fd(n):'No upcoming charge'}</span><b>${inTrial(s)?rel(P(s.trial.ends)):n?rel(n):''}</b></div></div>
+  ${st?`<button class="alert acc" style="border:0;text-align:left;width:100%" data-a="push" data-x="student"><div class="grow"><b>Student plan: ${st.price===0?'free':money(st.price,'USD')+'/mo'}</b><p class="small">Save ${M(st.save)} a year · see how to switch</p></div>${I.chev}</button>`:''}
+  ${s.onStudent?`<div class="alert good"><div class="grow"><b>On the student price</b><p class="small">Re-verify by ${s.reverify?fd(P(s.reverify)):'next year'}. Full price is ${money(s.fullPrice||0,s.cur)}.</p></div></div>`:''}
+  <div class="card tight">
+   <div class="row"><div class="grow">Repeats</div><div class="r">${s.cycle==='year'?'Every year':s.cycle==='week'?'Every week':'Every month'}</div></div>
+   <div class="row"><div class="grow">Started</div><div class="r">${s.startedAt?fmy(P(s.startedAt)):'—'}</div></div>
+   <div class="row"><div class="grow">Paid with</div><div class="r">${esc(s.pay||'—')}</div></div>
+   <div class="row"><div class="grow">Reminders</div><div class="r">${remText(s.reminders||S.settings.rem)}</div></div>
+   <div class="row"><div class="grow">Cancel by</div><div class="r">${s.cancelBy?fd(P(s.cancelBy)):s.trial?fd(P(s.trial.cancelBy)):`<button class="link" data-a="editSub" data-x="${s.id}">Set a date</button>`}</div></div>
+   <div class="row"><div class="grow"><b>Spent so far</b><div class="s">your share since ${s.startedAt?fmy(P(s.startedAt)):'start'}</div></div><div class="r amt">${M(totalSpent(s))}</div></div>
+   ${u?`<div class="row"><div class="grow">Usage</div><div class="r"><span class="tag ${u.level}" style="margin:0">${u.text}</span></div></div>`:''}
+   ${s.notes?`<div class="row"><div class="grow small">${esc(s.notes)}</div></div>`:''}
+  </div>
+  ${hist.length?`<div class="label">Price history</div><div class="card tight">${hist.map(h=>`<div class="row"><div class="grow">${fmy(P(h.date))} · went ${h.to>h.from?'up':'down'}</div><div class="r num">${money(h.from,s.cur)} → ${money(h.to,s.cur)}</div></div>`).join('')}${s.startedAt?`<div class="row"><div class="grow">${fmy(P(s.startedAt))} · started</div></div>`:''}</div>`:''}
+  ${active(s)?`<button class="btn pri block" data-a="push" data-x="guide" data-y="${s.id}">How to cancel</button>
+  <div class="grid2"><button class="btn" data-a="pauseFor" data-x="${s.id}">Pause over break</button><button class="btn" data-a="splitIt" data-x="${s.id}">${s.split?'Split details':'Split it'}</button></div>`:`<button class="btn soft block" data-a="reactivate" data-x="${s.id}">Subscribed again</button>`}
+  <button class="btn danger block" data-a="askDel" data-x="${s.id}">Delete</button></div>`};
+
+SHEETS.guide=({y})=>{const s=sub(y);if(!s)return'';const c=catOf(s.name)||{};const steps=GUIDES[c.n]||[`Open ${s.name} on the web or in its app and sign in.`,'Go to Settings, then Account or Billing.','Find Subscription or Membership and choose Cancel.','Confirm, and keep the confirmation email or screenshot.'];
+  const dl=inTrial(s)?P(s.trial.cancelBy):(nextCharge(s)?addD(nextCharge(s),-1):null);
+  return`${top('Cancel '+esc(s.name),{back:true})}<div class="stack">
+  <div class="chips"><span class="tag neutral">About 2 min</span><span class="tag good">Easy</span><span class="tag neutral">Works offline</span></div>
+  ${dl?`<div class="alert trial"><div class="grow"><b>Cancel before ${fd(addD(dl,1))}</b><p class="small">That skips the next ${money(s.price,s.cur)} charge.</p></div><button class="btn sm" data-a="remindCancel" data-x="${s.id}" data-y="${ymd(dl)}">${s.cancelBy===ymd(dl)?'Reminder set':'Remind me '+fs(dl)}</button></div>`:''}
+  <div class="label">Steps</div><div class="card"><ol class="steps">${steps.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></div>
+  <details class="card"><summary style="font-weight:700;cursor:pointer">Paying through Google Play or the App Store?</summary><ol class="steps" style="margin-top:12px">
+   <li><span>Google Play: open Play Store › profile › Payments & subscriptions › Subscriptions › ${esc(s.name)} › Cancel.</span></li>
+   <li><span>iPhone: Settings › your name › Subscriptions › ${esc(s.name)} › Cancel Subscription.</span></li></ol></details>
+  ${c.url?`<a class="btn block" href="${c.url}" target="_blank" rel="noopener">Open cancel page ↗</a>`:''}
+  <button class="btn pri block" data-a="cancelled" data-x="${s.id}">I cancelled it</button>
+  <p class="xs muted" style="text-align:center">Tip: keep a screenshot of the confirmation in case you’re charged anyway.</p></div>`};
+
+SHEETS.form=()=>{const d=UI.draft;const cap=S.settings.cap;const al=S.settings.allowance;
+  const tmpl=catOf(d.name);const plans=(tmpl&&tmpl.plans)||['Monthly','Yearly'];
+  let warn='';if(al&&cap&&d.price){const add=conv(parseFloat(d.price)||0,d.cur)*({month:1,year:1/12,week:52/12}[d.cycle])*(d.splitOn?1/Math.max(1,(d.people||'').split(',').filter(x=>x.trim()).length+1):1);const base=myMonthly()-(d.id&&sub(d.id)&&counted(sub(d.id))?monthlyMine(sub(d.id)):0);const after=(base+(d.trialOn?0:add))/al*100;if(after>cap)warn=`<div class="alert bad"><div class="grow small">With this, subscriptions take <b>${Math.round(after)}%</b> of your allowance. Your cap is ${cap}%.</div></div>`}
+  return`<div class="top"><button class="btn sm" data-a="back">Cancel</button><h2 style="flex:1;text-align:center">${d.id?'Edit subscription':'New subscription'}</h2><button class="btn sm pri" data-a="saveSub">Save</button></div>
+  <div class="stack" style="gap:16px">
+   <label class="field"><span>Name</span><input class="inp" id="f-name" value="${esc(d.name)}" data-bind="draft.name" placeholder="e.g. Netflix"></label>
+   <div class="field"><span>Plan</span><div class="chips">${plans.map(p=>`<button class="chip ${d.plan===p?'on':''}" data-a="draftSet" data-x="plan" data-y="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
+   <div class="field"><span>Price</span><div style="display:flex;gap:8px"><input class="inp num" id="f-price" inputmode="decimal" value="${esc(d.price)}" data-bind="draft.price" data-rr style="flex:1;min-width:0"><select class="inp" id="f-cur" style="width:96px" data-bind="draft.cur" data-rr>${Object.keys(RATES).map(c=>`<option ${c===d.cur?'selected':''}>${c}</option>`).join('')}</select></div>
+    ${d.cur!==main()&&d.price?`<span class="xs">≈ ${M(conv(parseFloat(d.price)||0,d.cur))} at the sample rate. Totals use your currency (${main()}).</span>`:''}</div>
+   <div class="grid2"><label class="field"><span>Repeats</span><select class="inp" id="f-cycle" data-bind="draft.cycle" data-rr><option value="month" ${d.cycle==='month'?'selected':''}>Every month</option><option value="year" ${d.cycle==='year'?'selected':''}>Every year</option><option value="week" ${d.cycle==='week'?'selected':''}>Every week</option></select></label>
+    <label class="field"><span>${d.trialOn?'First charge':'Next charge'}</span><input type="date" class="inp" id="f-anchor" value="${d.anchor}" data-bind="draft.anchor" data-rr></label></div>
+   <label class="field"><span>Started</span><input type="date" class="inp" id="f-start" value="${d.startedAt}" data-bind="draft.startedAt"></label>
+   <div class="card stack" style="gap:12px"><div class="split"><b>Free trial</b>${toggle(d.trialOn,'draftToggle','trialOn','Free trial')}</div>
+    ${d.trialOn?`<div class="grid2"><label class="field"><span>Trial ends</span><input type="date" class="inp" id="f-tend" value="${d.anchor}" data-bind="draft.anchor" data-rr></label><label class="field"><span>Cancel by</span><input type="date" class="inp" id="f-tcb" value="${d.cancelBy||ymd(addD(P(d.anchor),-1))}" data-bind="draft.cancelBy"></label></div>
+    <p class="xs muted">First charge ${fs(P(d.anchor))} unless you cancel. You’ll get a trial-ending alert with a cancel guide.</p>`:''}</div>
+   <div class="field"><span>Reminders</span><div class="chips">${[[7,'7 days before'],[3,'3 days before'],[1,'1 day before'],[0,'Day of']].map(([v,l])=>`<button class="chip ${d.reminders.includes(v)?'on':''}" data-a="draftRem" data-x="${v}">${l}</button>`).join('')}</div></div>
+   <div class="card stack" style="gap:12px"><div class="split"><div><b>Split with friends</b><p class="xs muted">Pick people or a group and track who owes you.</p></div>${toggle(d.splitOn,'draftToggle','splitOn','Split with friends')}</div>
+    ${d.splitOn?`${(S.groups||[]).length?`<div class="chips">${S.groups.map(g=>`<button class="chip ${d.group===g.id?'on':''}" data-a="draftGroup" data-x="${g.id}">${esc(g.name)}</button>`).join('')}</div>`:''}
+    <label class="field"><span>Other people (comma separated)</span><input class="inp" id="f-people" value="${esc(d.people)}" data-bind="draft.people" data-rr placeholder="Sam, Priya"></label>
+    <label class="field"><span>Who pays the service</span><select class="inp" id="f-payer" data-bind="draft.payer">${['You',...(d.people||'').split(',').map(x=>x.trim()).filter(Boolean)].map(p=>`<option ${d.payer===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`:''}</div>
+   <div class="grid2"><label class="field"><span>Category</span><select class="inp" id="f-cat" data-bind="draft.cat">${CATS.map(c=>`<option ${c===d.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+    <label class="field"><span>Paid with</span><input class="inp" id="f-pay" value="${esc(d.pay)}" data-bind="draft.pay" placeholder="Visa ••42, bKash…"></label></div>
+   <label class="field"><span>Notes</span><textarea class="inp" id="f-notes" data-bind="draft.notes" style="min-height:70px">${esc(d.notes)}</textarea></label>
+   ${warn}
+   <button class="btn pri block" data-a="saveSub">Save subscription</button></div>`};
+
+SHEETS.split=({y})=>{const s=sub(y);if(!s||!s.split)return'';const sp=s.split;const k=periodKey(s);const pm=paidMap(s);const payer=payerFor(s,P(k));
+  const paidN=sp.people.filter(p=>pm[p]||p===payer).length;const handle=S.settings.payHandle;
+  const earlier=occurrences(s,addD(T,-400),addD(P(k),-1)).reverse().slice(0,4);
+  return`${top(esc(s.name),{back:true})}<div class="stack">
+   <div class="card" style="text-align:center"><div class="big">${money(personAmt(s,'You'),s.cur)} <span class="small muted" style="font-family:var(--f-body)">${sp.mode==='equal'?'each':'your part'}</span></div><p class="small muted">${money(s.price,s.cur)}${per(s)} split ${sp.people.length} ways · ${payer==='You'?'you pay':esc(payer)+' pays'} ${esc(s.name.split(' ')[0])}</p></div>
+   ${seg([['equal','Equal'],['custom','Custom amounts']],sp.mode,'splitMode')}
+   <label class="row card" style="padding:12px 16px"><div class="grow"><div class="t">Who pays the service</div><div class="s">${sp.rotate?'Rotates every month':'Same person every time'}</div></div><select class="inp" id="sp-payer" style="width:auto;min-height:36px" data-a2="splitPayer" data-x="${s.id}">${['You',...sp.people.filter(p=>p!=='You')].map(p=>`<option ${!sp.rotate&&sp.payer===p?'selected':''}>${esc(p)}</option>`).join('')}<option value="__rotate" ${sp.rotate?'selected':''}>Rotate monthly</option></select></label>
+   <div class="split"><span class="label">${fmy(P(k)).toUpperCase()} · CHARGED ${fs(P(k)).toUpperCase()}</span><span class="label">${paidN} of ${sp.people.length} paid</span></div>
+   <div class="card tight">${sp.people.map(p=>{const isPayer=p===payer;const paid=pm[p]||isPayer;const amt=personAmt(s,p);
+     return`<div class="row" style="flex-wrap:wrap"><span class="av sm" style="${paid?'background:var(--good-soft);color:var(--good)':''}">${esc(p[0])}</span><div class="grow"><div class="t">${esc(p)}</div><div class="s">${isPayer?'Paid '+esc(s.name.split(' ')[0]):paid?(payer==='You'?'Paid you back':'Paid '+esc(payer)):(payer==='You'?'Owes you '+money(amt,s.cur):'Owes '+esc(payer)+' '+money(amt,s.cur))}</div></div>
+     ${sp.mode==='custom'?`<input class="inp num" id="amt-${esc(p)}" style="width:86px;min-height:34px;padding:4px 8px" inputmode="decimal" value="${esc(sp.amounts[p]??round(s.price/sp.people.length,s.cur))}" data-a2="splitAmt" data-x="${s.id}" data-y="${esc(p)}" aria-label="Amount for ${esc(p)}">`:''}
+     ${paid?`<span class="r amt num">${money(amt,s.cur)}${!isPayer?` <button class="link small" data-a="markPaid" data-x="${s.id}" data-y="${esc(p)}">Undo</button>`:''}</span>`:`<div class="r" style="display:flex;gap:6px">${payer==='You'?`<button class="btn sm" data-a="nudge" data-x="${s.id}" data-y="${esc(p)}">Nudge</button>`:''}<button class="btn sm pri" data-a="markPaid" data-x="${s.id}" data-y="${esc(p)}">Mark paid</button></div>`}</div>`}).join('')}
+    <div class="row" style="gap:8px"><input class="inp" id="sp-add" placeholder="Add person" data-bind="ui.addPerson" style="flex:1"><button class="btn sm soft" data-a="addPerson" data-x="${s.id}">Add</button></div></div>
+   ${sp.mode==='custom'?`<p class="xs muted">Amounts should add up to ${money(s.price,s.cur)}. Now: ${money(sp.people.reduce((a,p)=>a+personAmt(s,p),0),s.cur)}.</p>`:''}
+   ${!sp.group?`<button class="btn soft block" data-a="newGroup" data-x="${s.id}">Create a group for ${esc(s.name)}</button>`:''}
+   ${sp.group?`<button class="alert acc" style="border:0;text-align:left;width:100%" data-a="push" data-x="group" data-y="${sp.group}"><div class="grow"><b>Group: ${esc(groupName(sp.group))}${(S.groups.find(g=>g.id===sp.group)||{}).synced?' · synced':''}</b><p class="small">Everyone in the group sees who has paid.</p></div>${I.chev}</button>`:''}
+   ${!handle?`<p class="xs muted">Add your bKash, UPI or PayPal handle in Me so nudges include how to pay you.</p>`:''}
+   ${earlier.length?`<div class="label">Earlier</div><div class="card tight">${earlier.map(d=>{const m=(sp.paid||{})[ymd(d)];const pay=payerFor(s,d);const n=m?sp.people.filter(p=>m[p]||p===pay).length:sp.people.length;return`<div class="row"><div class="grow">${fmy(d)}</div><div class="r small ${n===sp.people.length?'':'muted'}">${n===sp.people.length?'All '+n+' paid':n+' of '+sp.people.length+' paid'}</div></div>`}).join('')}</div>`:''}
+   <button class="btn danger block" data-a="unsplit" data-x="${s.id}">Stop splitting</button></div>`};
+
+SHEETS.group=({y})=>{const g=(S.groups||[]).find(x=>x.id===y);if(!g)return'';const link=`https://subwise.app/join/${g.id}-${g.name.length*7919%10000}`;
+  const subsIn=S.subs.filter(s=>s.split&&s.split.group===g.id&&active(s));
+  return`${top('Share “'+esc(g.name)+'”',{back:true})}<div class="stack">
+   <div class="alert acc"><div class="grow"><b>Only this group syncs</b><p class="small">Its shared subs and who has paid. Your other subscriptions, allowance and notes stay on your phone.</p></div></div>
+   ${g.synced?`<div class="alert good"><div class="grow"><b>Synced</b><p class="small">Signed in with Google. In this prototype nothing actually leaves your browser.</p></div></div>`:`<button class="btn pri block" data-a="syncGroup" data-x="${g.id}">Sign in with Google to sync</button>`}
+   <div class="label">Invite friends</div>
+   <div class="card stack" style="align-items:center;gap:12px"><canvas class="qr" data-qr="${esc(link)}" width="150" height="150" aria-label="Invite QR code (sample)"></canvas><p class="small muted">Friends scan this, or open the link, to join</p>
+    <code class="small" style="word-break:break-all;user-select:all">${esc(link)}</code>
+    <div class="grid2" style="width:100%"><button class="btn" data-a="copy" data-x="${esc(link)}">Copy link</button><button class="btn" data-a="copy" data-x="Join our ${esc(g.name)} group on Subwise to split subscriptions: ${esc(link)}">Copy invite</button></div></div>
+   <div class="label">Members · ${g.members.length}</div>
+   <div class="card tight">${g.members.map(m=>`<div class="row"><span class="av sm">${esc(m.n[0])}</span><div class="grow t">${esc(m.n)}</div><span class="small muted">${esc(m.s)}</span></div>`).join('')}
+    <div class="row" style="gap:8px"><input class="inp" id="g-add" placeholder="Add member by name" data-bind="ui.addMember" style="flex:1"><button class="btn sm soft" data-a="addMember" data-x="${g.id}">Add</button></div></div>
+   <div class="label">Shared subs in this group</div><div class="card tight">${subsIn.map(s=>subRow(s,'')).join('')||'<div class="empty small">None yet.</div>'}</div>
+   <div class="label">Activity</div><div class="card tight">${(g.feed||[]).map(f=>`<div class="row"><div class="grow small">${esc(f.m)}</div><div class="r xs muted">${rel(P(f.t))}</div></div>`).join('')||'<div class="empty small">No activity yet.</div>'}</div>
+   ${g.synced?`<button class="btn danger block" data-a="unsyncGroup" data-x="${g.id}">Stop syncing this group</button>`:''}</div>`};
+
+SHEETS.newGroup=()=>{const subs=S.subs.filter(active);
+  return`${top('New group',{back:true})}<div class="stack"><p class="muted">Make a group for one subscription, like “Netflix with flatmates”, so only those people see who has paid.</p>
+  <label class="field"><span>Group name</span><input class="inp" id="ng-name" value="${esc(UI.ngName||'')}" data-bind="ui.ngName" placeholder="e.g. Netflix crew"></label>
+  <label class="field"><span>For which subscription</span><select class="inp" id="ng-sub" data-bind="ui.ngSub" data-rr><option value="">Several subscriptions (pick later)</option>${subs.map(x=>`<option value="${x.id}" ${UI.ngSub===x.id?'selected':''}>${esc(x.name)}${x.split&&x.split.group?' · already in '+esc(groupName(x.split.group)):''}</option>`).join('')}</select></label>
+  <label class="field"><span>Members besides you (comma separated)</span><input class="inp" id="ng-people" value="${esc(UI.ngPeople||'')}" data-bind="ui.ngPeople" placeholder="Sam, Priya, Leo"></label>
+  ${UI.ngSub&&sub(UI.ngSub)?`<p class="small muted">${esc(sub(UI.ngSub).name)} will be split equally between you and these people, and linked to the group. You can change amounts or who pays afterwards.</p>`:''}
+  <button class="btn pri block" data-a="createGroup">Create group</button></div>`};
+SHEETS.join=()=>`${top('Join a group',{back:true})}<div class="stack"><p class="muted">Paste the invite link a friend sent you.</p>
+  <input class="inp" id="join-link" placeholder="https://subwise.app/join/…" data-bind="ui.joinLink">
+  <button class="btn pri block" data-a="joinGroup">Join group</button>
+  <p class="xs muted">In this prototype, joining creates a local copy of the group so you can try splitting.</p></div>`;
+
+SHEETS.trials=()=>{const tr=S.subs.filter(inTrial).sort((a,b)=>a.trial.ends.localeCompare(b.trial.ends));const sum=tr.reduce((a,s)=>a+monthlyFull(s),0);
+  return`${top('Free trials',{back:true})}<div class="stack">
+  <div class="card"><div class="label">If ${tr.length===2?'both':'all '+tr.length} turn paid</div><div class="big">+${M(sum)}/mo</div><p class="small muted">You get an alert the day before each one ends.</p></div>
+  ${tr.map(s=>{const n=dd(T,P(s.trial.ends));return`<div class="card stack" style="gap:10px"><button class="row" style="padding:0;border:0" data-a="push" data-x="detail" data-y="${s.id}">${av(s.name,color(s))}<div class="grow"><div class="t">${esc(s.name)}</div><div class="s">Then ${money(s.price,s.cur)}${per(s)}${s.cur!==main()?' (≈ '+M(conv(s.price,s.cur))+')':''}</div></div><div class="r"><div class="amt" style="color:${n<=3?'var(--bad)':'inherit'}">${n===0?'Today':n+' day'+(n>1?'s':'')}</div><div class="s">ends ${fd(P(s.trial.ends))}</div></div></button>
+   <p class="small muted">Cancel by ${fd(P(s.trial.cancelBy))}${s.trial.days?' · '+s.trial.days+'-day trial':''}</p>
+   <div class="grid2"><button class="btn soft" data-a="push" data-x="guide" data-y="${s.id}">Cancel guide</button><button class="btn" data-a="keepTrial" data-x="${s.id}">Keep it</button></div></div>`}).join('')||'<div class="card empty">No active trials. Mark one when you add a subscription.</div>'}
+  <div class="label">Ended</div><div class="card tight">${(S.endedTrials||[]).slice().reverse().map(e=>`<div class="row">${av(e.name)}<div class="grow"><div class="t">${esc(e.name)}</div></div><div class="r small ${e.outcome==='cancelled'?'':'muted'}" style="${e.outcome==='cancelled'?'color:var(--good);font-weight:700':''}">${e.outcome==='cancelled'?'Cancelled in time':'Kept'+(e.note?' · '+esc(e.note):'')} · ${fs(P(e.date))}</div></div>`).join('')||'<div class="empty small">None yet.</div>'}</div></div>`};
+
+SHEETS.student=()=>{const cand=S.subs.filter(s=>studentFor(s));const on=S.subs.filter(s=>s.onStudent&&active(s));const tot=studentSavings();
+  const grad=S.settings.grad;const gradInc=on.reduce((a,s)=>a+conv((s.fullPrice||s.price)-s.price,s.cur)*factor(s),0);
+  return`${top('Student plans',{back:true})}<div class="stack">
+  <div class="hero"><div class="label" style="color:inherit;opacity:.75">You could save</div><div class="big" style="font-size:36px">${M(tot)} a year</div><p class="small muted">${cand.length} of your subscriptions have a student price</p></div>
+  <div class="label">Your subscriptions</div>
+  ${cand.map(s=>{const x=studentFor(s);return`<div class="card stack" style="gap:10px"><div class="split"><div style="display:flex;gap:12px;align-items:center;min-width:0">${av(s.name,color(s))}<div style="min-width:0"><b>${esc(s.name)}</b><div class="small muted">${money(s.price,s.cur)} → ${x.price===0?'Free':money(x.price,'USD')+'/mo'}</div></div></div><span class="tag good">Save ${M(x.save)}/yr</span></div>
+   <p class="small muted">${esc(x.how)}</p><button class="btn soft block" data-a="getStudent" data-x="${s.id}">I switched to the student price</button></div>`}).join('')||'<div class="card empty small">No student deals for your current subs.</div>'}
+  ${on.map(s=>`<div class="card"><div class="split"><div><b>${esc(s.name)}</b><p class="small muted">Already on it · re-verify by ${s.reverify?fmy(P(s.reverify)):'next year'}</p></div><span class="tag good">✓</span></div></div>`).join('')}
+  <div class="card tight">${setRowT('Remind me to re-verify','2 weeks before a student price needs a new check',S.settings.reverifyRemind,'setToggle','reverifyRemind')}</div>
+  <div class="card stack" style="gap:10px"><div class="label">Graduating soon?</div>
+   <label class="field"><span>Graduation date</span><input type="date" class="inp" id="st-grad" value="${grad}" data-bind="set.grad" data-rr></label>
+   ${grad?`<p class="small">After ${fd(P(grad))}, your student prices end. That adds about <b>${M(gradInc)}/mo</b>.</p>${on.map(s=>`<p class="small muted">${esc(s.name)}: ${money(s.price,s.cur)} → ${money(s.fullPrice||s.price,s.cur)}</p>`).join('')}<p class="xs muted">You’ll get a reminder a month before so you can decide what to keep.</p>`:'<p class="small muted">Add it to see what goes up when student pricing ends.</p>'}</div>
+  <div class="label">More student deals</div><div class="card tight">${DEALS.map(d=>`<div class="row">${av(d.n,d.col)}<div class="grow"><div class="t">${esc(d.n)}</div><div class="s">${esc(d.d)}</div></div></div>`).join('')}</div>
+  <p class="xs muted">Deals depend on your country. Prices are shown in ${main()}, your main currency.</p></div>`};
+
+SHEETS.break=()=>{const st=S.settings;const b=UI.brk||(UI.brk={label:'Winter break',end:st.termEnd||td(48),start:st.termStart||td(86),pick:{}});
+  const from=addD(P(b.end),1),to=addD(P(b.start),-1);const wk=Math.max(0,Math.round((dd(from,to)+1)/7));
+  const valid=to>=from;const rows=valid?S.subs.filter(s=>counted(s)||inTrial(s)).map(s=>({s,ch:occurrences(s,from,to).filter(d=>!(s.trial&&ymd(d)===s.trial.ends))})).filter(x=>x.ch.length):[];
+  rows.forEach(x=>{if(b.pick[x.s.id]===undefined)b.pick[x.s.id]=!x.s.split&&x.s.cat!=='Bills'&&x.s.cat!=='Storage'});
+  const chosen=rows.filter(x=>b.pick[x.s.id]&&!x.s.split);const skips=chosen.reduce((a,x)=>a+x.ch.length,0);const saved=chosen.reduce((a,x)=>a+x.ch.length*conv(x.s.price,x.s.cur),0);
+  return`${top('Break planner',{back:true})}<div class="stack">
+  <div class="chips">${['Winter break','Summer break','Exam period','Eid / holidays'].map(l=>`<button class="chip ${b.label===l?'on':''}" data-a="brkLabel" data-x="${l}">${l}</button>`).join('')}</div>
+  <div class="card stack" style="gap:10px"><b>${b.label==='Exam period'?'Exam dates':'Your term dates'}</b><p class="small muted">${b.label==='Exam period'?'Pause distractions while you study.':'Set them once. We reuse them every term.'}</p>
+   <div class="grid2"><label class="field"><span>${b.label==='Exam period'?'Exams start after':'This term ends'}</span><input type="date" class="inp" id="brk-end" value="${b.end}" data-bind="brk.end" data-rr></label>
+   <label class="field"><span>${b.label==='Exam period'?'Exams end before':'Next term starts'}</span><input type="date" class="inp" id="brk-start" value="${b.start}" data-bind="brk.start" data-rr></label></div>
+   <p class="small">${valid?`${esc(b.label)}: <b>${fs(from)} – ${fs(to)}</b> · ${wk} week${wk===1?'':'s'}`:'The second date should be after the first.'}</p></div>
+  <div class="label">Pause over the break</div><p class="small muted" style="margin-top:-6px">We remind you to cancel, then to come back.</p>
+  <div class="card tight">${rows.map(x=>{const on=b.pick[x.s.id];const dis=!!x.s.split;return`<button class="row" ${dis?'disabled':''} data-a="brkPick" data-x="${x.s.id}"><span class="check ${on&&!dis?'on':''}">${on&&!dis?'✓':''}</span><div class="grow"><div class="t">${esc(x.s.name)}</div><div class="s">${dis?'Shared with '+esc(groupName(x.s.split.group)||'friends')+' · can’t pause':money(x.s.price,x.s.cur)+' · '+x.ch.map(fs).join(' and ')}</div></div></button>`}).join('')||'<div class="empty small">No charges fall inside these dates.</div>'}</div>
+  <div class="grid2"><div class="statcard"><span class="label">Skips</span><span class="big">${skips}</span><span class="xs muted">charges</span></div><div class="statcard"><span class="label">Saved</span><span class="big" style="color:var(--good)">${M(saved)}</span><span class="xs muted">You keep each app until its paid month runs out.</span></div></div>
+  ${chosen.length&&valid?`<div class="card small stack" style="gap:6px"><p>${fd(P(b.end))} · reminder to cancel ${chosen.map(x=>esc(x.s.name)).join(', ')}</p><p>${fd(to)} · reminder to turn them back on</p></div>`:''}
+  <button class="btn pri block" data-a="saveBreak" ${chosen.length&&valid?'':'disabled'}>Save plan</button>
+  ${(S.breakPlans||[]).length?`<div class="label">Saved plans</div><div class="card tight">${S.breakPlans.map((p,i)=>`<div class="row"><div class="grow"><div class="t">${esc(p.label)} · ${fs(P(p.from))} – ${fs(P(p.to))}</div><div class="s">${p.names.map(esc).join(', ')} · saves ${M(p.saved)}</div></div><button class="btn sm danger" data-a="delBreak" data-x="${i}">Remove</button></div>`).join('')}</div>`:''}</div>`};
+
+SHEETS.allowance=()=>{const st=S.settings;const sem=UI.allowMode==='semester';const mult=sem?4:1;const al=st.allowance;const mine=myMonthly();
+  const list=S.subs.filter(counted).map(s=>({s,v:monthlyMine(s)})).sort((a,b)=>b.v-a.v);
+  const months=[];for(let i=0;i<12;i++){const d=addM(new Date(T.getFullYear(),T.getMonth(),1),i);months.push({d,v:monthEvents(d.getFullYear(),d.getMonth()).filter(e=>e.type==='charge'&&!inTrial(e.s)).reduce((a,e)=>a+e.mine,0)})}
+  const spike=months.reduce((a,b)=>b.v>a.v?b:a,months[0]);const spikeSub=monthEvents(spike.d.getFullYear(),spike.d.getMonth()).filter(e=>e.s.cycle==='year')[0];
+  const stSave=studentSavings()/12;
+  return`${top('Allowance',{back:true})}<div class="stack">
+  ${seg([['month','Per month'],['semester','Per semester']],UI.allowMode,'allowMode')}
+  <div class="card"><div class="label">${sem?'This semester (4 months)':T.toLocaleDateString('en-US',{month:'long'}).toUpperCase()+' · subscriptions'}</div>
+   ${al?`<div class="big">${M(mine*mult)} <span class="small muted" style="font-family:var(--f-body)">of ${M(al*mult)}</span></div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,mine/al*100)}%"></i></div><p class="small muted">${Math.round(mine/al*100)}% of your allowance · ${M(Math.max(0,al-mine)*mult)} left for everything else</p>`:'<p class="muted">Set a monthly allowance to see your subs as a share of it.</p>'}</div>
+  <div class="card stack" style="gap:12px"><div class="grid2"><label class="field"><span>Allowance a month (${main()})</span><input class="inp num" id="al-amt" inputmode="decimal" value="${al||''}" data-bind="set.allowance" data-num data-rr></label>
+   <label class="field"><span>Warn me above (%)</span><input class="inp num" id="al-cap" inputmode="numeric" value="${st.cap||''}" data-bind="set.cap" data-num data-rr></label></div>
+   <p class="xs muted">When a new subscription would push you over the cap, the add form warns you.</p></div>
+  ${al?`<div class="label">Each one’s share</div><div class="card tight">${list.map(x=>`<div class="row"><div class="grow t">${esc(x.s.name)}${x.s.split?' · your share':''}</div><div class="r num small">${M(x.v*mult)} · ${(x.v/al*100).toFixed(1)}%</div></div>`).join('')}</div>`:''}
+  ${al&&spike.v>mine*1.25?`<div class="alert trial"><div class="grow"><b>${spike.d.toLocaleDateString('en-US',{month:'long'})} jumps to ${Math.round(spike.v/al*100)}%</b><p class="small">${spikeSub?esc(spikeSub.s.name)+'’s yearly '+money(spikeSub.s.price,spikeSub.s.cur)+' renews '+fs(spikeSub.d):'Several charges land that month'}.</p></div></div>`:''}
+  ${al&&stSave>0?`<button class="alert good" style="border:0;text-align:left;width:100%" data-a="push" data-x="student"><div class="grow"><b>Get it down to ${Math.round((mine-stSave)/al*100)}%</b><p class="small">Student plans save ${M(stSave)} a month.</p></div>${I.chev}</button>`:''}</div>`};
+
+SHEETS.scan=()=>{const sc=UI.scan||(UI.scan={img:null,busy:false});
+  return`${top('Scan a screenshot',{back:true})}<div class="stack">
+  <div class="card stack" style="align-items:center;text-align:center;gap:12px;padding:24px">${sc.img?`<img src="${sc.img}" alt="Chosen screenshot" style="max-height:220px;border-radius:12px">`:I.scan}<b>${sc.img?'Ready to read':'Pick a screenshot or take a photo'}</b><p class="small muted">Receipts, emails, bank or wallet app screens</p>
+   <div class="grid2" style="width:100%"><label class="btn">Choose image<input type="file" accept="image/*" id="scan-file" hidden></label><label class="btn">Take a photo<input type="file" accept="image/*" capture="environment" id="scan-cam" hidden></label></div>
+   ${sc.img?`<button class="btn pri block" data-a="runScan" ${sc.busy?'disabled':''}>${sc.busy?'Reading…':'Read screenshot'}</button>`:`<button class="link" data-a="sampleScan">No screenshot handy? Use a sample</button>`}</div>
+  <div class="alert acc"><div class="grow"><b>Read on your phone</b><p class="small">Text is recognised on the device. The image is never uploaded.</p></div></div>
+  <p class="xs muted">Prototype note: text recognition is simulated here, so results are sample matches. Try “Paste a bank SMS” for a real parser.</p></div>`};
+SHEETS.scanResults=()=>{const r=UI.scanRes||[];const n=r.filter(x=>x.on&&!x.dup).length;
+  return`${top('Found '+r.length+' subscriptions',{back:true})}<div class="stack"><p class="muted">Check the details, untick anything wrong, then add.</p>
+  <div class="card tight">${r.map((x,i)=>`<div class="row">${x.dup?'<span class="check"></span>':`<button class="check ${x.on?'on':''}" data-a="scanTick" data-x="${i}" aria-label="Include ${esc(x.name)}">${x.on?'✓':''}</button>`}${av(x.name,(catOf(x.name)||{}).col)}<div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${num(x.price,x.cur)} · ${x.cycle==='year'?'yearly':'monthly'} · ${x.trial?'trial ends '+fs(P(x.anchor)):'renews '+fs(P(x.anchor))}</div>${x.dup?'<span class="tag neutral">Already tracked</span>':''}</div>${x.dup?'':`<button class="btn sm" data-a="scanEdit" data-x="${i}">Edit</button>`}</div>`).join('')}</div>
+  <button class="btn pri block" data-a="scanAdd" ${n?'':'disabled'}>Add ${n} subscription${n===1?'':'s'}</button><button class="btn block" data-a="scanAgain">Scan another</button></div>`};
+
+SHEETS.sms=()=>{const sm=UI.sms||(UI.sms={text:'',res:null});
+  return`${top('Paste a bank SMS',{back:true})}<div class="stack">
+  <p class="muted">Copy card, bKash or bank alert messages and paste them here. One per line or paragraph. They’re read on this device only.</p>
+  <textarea class="inp" id="sms-text" data-bind="sms.text" placeholder="e.g. Your Visa card ending 42 was charged USD 20.00 at OPENAI *CHATGPT on 21-10-26">${esc(sm.text)}</textarea>
+  <div class="grid2"><button class="btn pri" data-a="parseSms">Find subscriptions</button><button class="btn" data-a="sampleSms">Paste examples</button></div>
+  ${sm.res?`<div class="label">Found ${sm.res.length}</div><div class="card tight">${sm.res.map((r,i)=>`<div class="row">${av(r.name,(catOf(r.name)||{}).col)}<div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${num(r.price,r.cur)} · ${fs(P(r.date))}${r.known?'':' · not in catalog'}</div>${r.dup?'<span class="tag neutral">Already tracked</span>':''}</div>${r.dup?'':`<button class="btn sm pri" data-a="smsAdd" data-x="${i}">Add</button>`}</div>`).join('')||'<div class="empty small">No amounts or merchants found. Check the message has an amount like “BDT 1,500” or “$20”.</div>'}</div>`:''}</div>`};
+
+SHEETS.notifs=()=>{const ns=notifications();
+  return`${top('Notifications',{back:true})}<div class="stack"><p class="small muted">What your lock screen would show today.</p>
+  ${ns.map(n=>`<div class="card stack" style="gap:6px"><div class="split"><span class="label">Subwise · ${n.kind==='digest'?'Weekly digest':n.kind==='group'?'Group':n.kind==='owe'?'Shared':S.settings.time}</span><button class="link xs" data-a="dismissN" data-x="${esc(n.id)}">Dismiss</button></div><b>${esc(n.title)}</b><p class="small muted">${esc(n.body)}</p>
+   <div class="chips">${n.kind==='trial'?`<button class="btn sm pri" data-a="push" data-x="guide" data-y="${n.s.id}">Cancel now</button><button class="btn sm" data-a="keepTrial" data-x="${n.s.id}">Keep it</button>`:''}${n.kind==='charge'?`<button class="btn sm" data-a="snooze" data-x="${esc(n.id)}">Snooze 1 day</button><button class="btn sm" data-a="push" data-x="detail" data-y="${n.s.id}">Open</button>`:''}${n.kind==='owe'?`<button class="btn sm pri" data-a="markPaid" data-x="${n.s.id}" data-y="You">Mark paid</button>`:''}</div></div>`).join('')||'<div class="card empty">You’re all caught up.</div>'}
+  <button class="btn soft block" data-a="testRem">Send a test reminder</button></div>`};
+
+SHEETS.remcheck=()=>{const ck=S.settings.checks;
+  return`${top('Reminder check',{back:true})}<div class="stack"><p class="muted">Some phones stop background apps, and reminders never show up.</p>
+  <div class="card tight">${chkRow('Notifications','',ck.notif,'notif')}${chkRow('Alarms & reminders','',ck.alarms,'alarms')}${chkRow('Battery saver','Can stop reminders on this phone',ck.battery,'battery')}
+   <div class="row"><div class="grow"><div class="t">Test reminder</div><div class="s">Sends one now so you can see it</div></div><button class="btn sm soft" data-a="testRem">Send test</button></div></div>
+  ${!ck.battery?brandSteps('me'):''}</div>`};
+SHEETS.remdefaults=()=>`${top('Default reminders',{back:true})}<div class="stack">${remChips(S.settings.rem,'setRem')}
+  <label class="field"><span>At</span><input type="time" class="inp" id="rem-time" value="${S.settings.time}" data-bind="set.time" style="max-width:160px"></label>
+  <p class="small muted">New subscriptions use these. You can change them per subscription.</p></div>`;
+
+SHEETS.checkin=()=>{const list=S.subs.filter(counted);const k=ym(T);
+  return`${top('Monthly check-in',{back:true})}<div class="stack"><p class="muted">Did you use these in ${T.toLocaleDateString('en-US',{month:'long'})}? Honest answers find money you’re wasting.</p>
+  <div class="card tight">${list.map(s=>{const u=(s.usage||{})[k];return`<div class="row" style="flex-wrap:wrap">${av(s.name,color(s))}<div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${M(monthlyMine(s))}/mo</div></div><div class="seg" style="flex:none">${[['yes','Yes'],['some','A bit'],['no','No']].map(([v,l])=>`<button class="${u===v?'on':''}" data-a="usage" data-x="${s.id}" data-y="${v}">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+  <button class="btn pri block" data-a="push" data-x="worth">See what’s worth it</button></div>`};
+SHEETS.worth=()=>{const list=S.subs.filter(counted).map(s=>({s,u:usageVerdict(s),m:monthlyMine(s)})).sort((a,b)=>(a.u?.level==='bad'?-1:1)-(b.u?.level==='bad'?-1:1)||b.m-a.m);
+  return`${top('Worth it?',{back:true})}<div class="stack"><p class="muted">Based on your last three check-ins.</p>
+  <div class="card tight">${list.map(x=>`<button class="row" data-a="push" data-x="detail" data-y="${x.s.id}">${av(x.s.name,color(x.s))}<div class="grow"><div class="t">${esc(x.s.name)}</div><div class="s">${M(x.m)}/mo · ${M(x.m*12)}/yr</div>${x.u?`<span class="tag ${x.u.level}">${x.u.text}</span>`:'<span class="tag neutral">No check-ins yet</span>'}</div>${I.chev}</button>`).join('')}</div>
+  <button class="btn soft block" data-a="push" data-x="checkin">Answer this month’s check-in</button></div>`};
+
+SHEETS.goal=()=>{const g=S.settings.goal||{name:'',target:0};const saved=savedThisYear();
+  return`${top('Savings goal',{back:true})}<div class="stack">
+  <div class="card stack" style="gap:8px"><div class="big" style="color:var(--good)">${M(saved)}</div><p class="small muted">kept this year${g.target?' · '+Math.min(100,Math.round(saved/g.target*100))+'% of '+M(g.target):''}</p>${g.target?`<div class="bar"><i style="width:${Math.min(100,saved/g.target*100)}%;background:var(--good)"></i></div>`:''}</div>
+  <div class="grid2"><label class="field"><span>Saving for</span><input class="inp" id="g-name" value="${esc(g.name)}" data-bind="set.goal.name" data-rr></label><label class="field"><span>Target (${main()})</span><input class="inp num" id="g-target" inputmode="decimal" value="${g.target||''}" data-bind="set.goal.target" data-num data-rr></label></div>
+  <div class="label">Where it came from</div><div class="card tight">${(S.savings||[]).slice().reverse().map(x=>`<div class="row"><div class="grow"><div class="t small">${esc(x.why)}</div><div class="s">${fs(P(x.date))}</div></div><div class="r amt" style="color:var(--good)">+${M(x.amt)}</div></div>`).join('')||'<div class="empty small">Cancel a trial in time, switch to a student plan or save a break plan to start.</div>'}</div></div>`};
+
+SHEETS.wrapped=()=>{const y=T.getFullYear();const from=new Date(y,0,1);
+  const per=S.subs.map(s=>({s,v:occurrences(s,from,T).length*conv(s.price,s.cur)*portion(s),full:occurrences(s,from,T).length*conv(s.price,s.cur)})).filter(x=>x.v>0);
+  const total=per.reduce((a,x)=>a+x.v,0);const topS=per.sort((a,b)=>b.v-a.v)[0];const splitSaved=per.reduce((a,x)=>a+(x.full-x.v),0);
+  const beaten=(S.endedTrials||[]).filter(e=>e.outcome==='cancelled'&&P(e.date).getFullYear()===y).length;
+  const hk=S.subs.flatMap(s=>(s.history||[]).filter(h=>P(h.date).getFullYear()===y&&h.to>h.from).map(h=>({s,h,cost:occurrences(s,P(h.date),T).length*conv(h.to-h.from,s.cur)})));
+  const hkCost=hk.reduce((a,x)=>a+x.cost,0);const preview=T.getMonth()<11;
+  const text=`My ${y} in subscriptions: ${M(total)} on ${per.length} subs. Top: ${topS?topS.s.name:'—'}. Trials beaten: ${beaten}. Splitting saved ${M(splitSaved)}. Tracked with Subwise.`;
+  return`${top(preview?'Wrapped preview':'Your '+y+' Wrapped',{back:true})}<div class="stack">
+  <div class="wrap-card"><div class="label">Your ${y} · ${from.toLocaleDateString('en-US',{month:'short'})} – ${T.toLocaleDateString('en-US',{month:'short'})}</div>
+   <h1 style="font-size:32px;line-height:1.1">You paid ${M(total)} for ${per.length} subscriptions.</h1>
+   <div class="grid2"><div class="cell"><div class="label">Top subscription</div><div class="big">${topS?M(topS.v):'—'}</div><div class="small">${topS?esc(topS.s.name):''}</div></div>
+    <div class="cell"><div class="label">Trials beaten</div><div class="big">${beaten}</div><div class="small">cancelled in time</div></div>
+    <div class="cell"><div class="label">Splitting saved</div><div class="big">${M(splitSaved)}</div><div class="small">on ${S.subs.filter(s=>s.split).length} shared subs</div></div>
+    <div class="cell"><div class="label">Price hikes cost</div><div class="big">+${M(hkCost)}</div><div class="small">${[...new Set(hk.map(x=>x.s.name.split(' ')[0]))].map(esc).join(', ')||'none'}</div></div></div></div>
+  ${preview?'<p class="small muted" style="text-align:center">The full Wrapped unlocks on Dec 1. Numbers so far are shown.</p>':''}
+  <button class="btn pri block" data-a="copy" data-x="${esc(text)}">Copy for your story</button>
+  <div class="card tight">${setRowT('Set a goal for next year','Spend under a target and track it in Insights',!!S.settings.goal?.target,'goalFromWrap')}</div></div>`};
+
+SHEETS.audit=()=>{const list=S.subs.filter(counted);const i=Math.min(UI.audit,list.length);
+  if(i>=list.length)return`${top('Audit done',{back:true})}<div class="stack"><div class="card empty"><h2>All ${list.length} reviewed</h2><p class="small" style="margin-top:6px">You pay ${M(myMonthly())} a month now.</p></div><button class="btn pri block" data-a="back">Done</button></div>`;
+  const s=list[i];const u=usageVerdict(s);const st=studentFor(s);
+  return`${top('Sub audit · '+(i+1)+' of '+list.length,{back:true})}<div class="stack">
+  <div class="dotsprog">${list.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>
+  <div class="card stack" style="align-items:center;text-align:center;gap:10px;padding:24px">${av(s.name,color(s)).replace('class="av"','class="av" style="width:64px;height:64px;font-size:26px;border-radius:20px;background:'+color(s)+'"')}<h2>${esc(s.name)}</h2>
+   <div class="big">${M(monthlyMine(s)*12)}<span class="small muted" style="font-family:var(--f-body)"> a year</span></div>
+   <p class="small muted">${M(totalSpent(s))} spent so far</p>${u?`<span class="tag ${u.level}">${u.text}</span>`:''}${st?`<span class="tag acc">Student plan saves ${M(st.save)}/yr</span>`:''}</div>
+  <button class="btn pri block" data-a="auditNext">Keep it</button>
+  <div class="grid2"><button class="btn" data-a="auditPause" data-x="${s.id}">Pause over break</button><button class="btn danger" data-a="push" data-x="guide" data-y="${s.id}">Cancel it</button></div>
+  ${st?`<button class="btn soft block" data-a="push" data-x="student">Switch to student price</button>`:''}</div>`};
+
+SHEETS.summary=()=>{const lines=S.subs.filter(counted).sort((a,b)=>monthlyMine(b)-monthlyMine(a)).map(s=>`• ${s.name}: ${M(monthlyMine(s))}/mo${s.split?' (my share)':''}`);
+  const t=`Subscriptions summary · ${fm(T)}\nI pay ${M(myMonthly())} a month (${M(myMonthly()*12)} a year).\n${lines.join('\n')}\n${S.settings.allowance?`That’s ${Math.round(myMonthly()/S.settings.allowance*100)}% of my ${M(S.settings.allowance)} monthly allowance.\n`:''}Trials running: ${S.subs.filter(inTrial).map(s=>s.name).join(', ')||'none'}.`;
+  return`${top('Share a summary',{back:true})}<div class="stack"><p class="muted">A read-only summary for parents or whoever helps pay. No account needed on their side.</p>
+  <textarea class="inp" id="sum-text" style="min-height:240px" readonly>${esc(t)}</textarea><button class="btn pri block" data-a="copy" data-x="${esc(t)}">Copy summary</button></div>`};
+
+SHEETS.widgets=()=>{const sc=S.subs.filter(counted).map(s=>({s,d:nextCharge(s)})).filter(x=>x.d).sort((a,b)=>a.d-b.d);const n=sc[0];const t=monthTotals(T.getFullYear(),T.getMonth());
+  const tr=S.subs.filter(inTrial).sort((a,b)=>a.trial.ends.localeCompare(b.trial.ends))[0];
+  return`${top('Home screen widgets',{back:true})}<div class="stack"><div class="phone-bg">
+   <div class="widget"><div class="label">Next charge</div><b style="display:block;margin-top:6px">${n?esc(n.s.name.split(' ')[0]):'—'}</b><span class="small muted">${n?relShort(n.d):''}</span><div class="big" style="font-size:24px;margin-top:4px">${n?money(n.s.price,n.s.cur):''}</div></div>
+   <div class="widget"><div class="label" style="color:var(--trial)">Trial ends</div><b style="display:block;margin-top:6px">${tr?esc(tr.name.split(' ')[0]):'No trials'}</b><span class="small muted">${tr?relShort(P(tr.trial.ends)):''}</span><div class="small" style="margin-top:6px">${tr?'Cancel by '+fs(P(tr.trial.cancelBy)):''}</div></div>
+   <div class="widget" style="grid-column:1/-1"><div class="split"><div><div class="label">${T.toLocaleDateString('en-US',{month:'long'})}</div><div class="big" style="font-size:26px">${M(t.left)}</div><span class="xs muted">left to pay</span></div>
+    <div class="small num" style="display:flex;flex-direction:column;gap:2px;text-align:right">${t.ev.filter(e=>e.d>=T).slice(0,3).map(e=>`<span>${e.d.toLocaleDateString('en-US',{weekday:'short',day:'numeric'})} ${esc(e.s.name.split(' ')[0])} <b>${M(e.mine)}</b></span>`).join('')}</div></div></div></div>
+  <p class="small muted">With Hide amounts on, widgets show ••• and tapping one asks for your fingerprint first. Turn it on in Me to preview.</p></div>`};
+
+SHEETS.backup=()=>{const t=JSON.stringify(S,null,1);return`${top('Export backup',{back:true})}<div class="stack"><p class="muted">Copy this and keep it somewhere safe, like a notes app or cloud drive. Restore it from Me › Your data.</p>
+  <textarea class="inp" id="bk-text" style="min-height:280px;font-family:ui-monospace,monospace;font-size:12px" readonly>${esc(t)}</textarea><button class="btn pri block" data-a="copyBackup">Copy backup</button></div>`};
+SHEETS.restore=()=>`${top('Restore from backup',{back:true})}<div class="stack"><p class="muted">Paste a backup, or pick a backup file. This replaces what’s here now.</p>
+  <textarea class="inp" id="rs-text" style="min-height:200px;font-family:ui-monospace,monospace;font-size:12px" data-bind="ui.restoreText" placeholder='{"v":1, …}'>${esc(UI.restoreText)}</textarea>
+  <label class="btn block">Pick a backup file<input type="file" accept=".json,application/json,text/plain" id="rs-file" hidden></label>
+  <button class="btn pri block" data-a="doRestore">Restore</button></div>`;
+SHEETS.ics=()=>{const t=buildIcs();return`${top('Calendar export',{back:true})}<div class="stack"><p class="muted">Copy this into a file named <b>subwise.ics</b>, then import it into Google Calendar or Apple Calendar. It has every renewal (repeating) and each trial’s cancel-by deadline.</p>
+  <textarea class="inp" id="ics-text" style="min-height:240px;font-family:ui-monospace,monospace;font-size:12px" readonly>${esc(t)}</textarea><button class="btn pri block" data-a="copy" data-x="${esc(t)}">Copy calendar file</button></div>`};
+function buildIcs(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Subwise//EN'];const f=d=>ymd(d).replace(/-/g,'');
+  for(const s of S.subs.filter(active)){const n=nextCharge(s);if(n){L.push('BEGIN:VEVENT','UID:'+s.id+'@subwise','DTSTART;VALUE=DATE:'+f(n),'SUMMARY:'+s.name+' renews · '+num(s.price,s.cur),'RRULE:FREQ='+(s.cycle==='year'?'YEARLY':s.cycle==='week'?'WEEKLY':'MONTHLY'),'END:VEVENT')}
+   if(inTrial(s))L.push('BEGIN:VEVENT','UID:'+s.id+'-trial@subwise','DTSTART;VALUE=DATE:'+f(P(s.trial.cancelBy)),'SUMMARY:Cancel '+s.name+' trial today','END:VEVENT')}
+  L.push('END:VCALENDAR');return L.join('\n')}
+
+/* ---------- main render ---------- */
+const root=document.getElementById('root');
+let origTheme=null;
+function applyTheme(){const r=document.documentElement;if(origTheme===null)origTheme=r.getAttribute('data-theme')||'';const t=S?S.settings.theme:'system';
+  if(t==='system'){if(origTheme)r.setAttribute('data-theme',origTheme);else r.removeAttribute('data-theme')}else r.setAttribute('data-theme',t)}
+function render(){
+  const ae=document.activeElement;const aeId=ae&&ae.id;let selS=null,selE=null;try{if(aeId&&ae.selectionStart!=null){selS=ae.selectionStart;selE=ae.selectionEnd}}catch(e){}
+  const _sh=root.querySelectorAll('.sheet');const sheetEl=_sh[_sh.length-1];const sheetKey=UI.stack.length?JSON.stringify(UI.stack[UI.stack.length-1]):'';const sheetScroll=sheetEl?sheetEl.scrollTop:0;const lastKey=render.lastKey;
+  applyTheme();
+  let html='';
+  if(UI.onb)html=vOnb();
+  else if(!S)html=vWelcome();
+  else{
+    const tabs={home:vHome,subs:vSubs,add:vAdd,insights:vInsights,me:vMe};
+    html=tabs[UI.tab]();
+    html+=`<nav class="tabbar" aria-label="Main">${[['home','Calendar',I.cal],['subs','Subs',I.list],['add','Add',I.plus],['insights','Insights',I.chart],['me','Me',I.me]].map(([k,l,ic])=>k==='add'?`<button class="${UI.tab===k?'on':''}" data-a="setTab" data-x="add" aria-label="Add"><span class="plus">${ic}</span></button>`:`<button class="${UI.tab===k?'on':''}" data-a="setTab" data-x="${k}" aria-current="${UI.tab===k?'page':'false'}">${ic}${l}</button>`).join('')}</nav>`;
+    UI.stack.forEach((st,i)=>{const fn=SHEETS[st.s];if(fn)html+=`<div class="sheet" style="z-index:${41+i}" role="dialog" aria-modal="true"><div class="inner">${fn(st)}</div></div>`});
+  }
+  if(S&&S.settings.lock&&UI.locked)html+=vLock();
+  if(UI.confirm)html+=`<div class="modal" role="dialog" aria-modal="true"><div class="box"><h2>${UI.confirm.title}</h2><p class="muted">${UI.confirm.text}</p><div class="grid2"><button class="btn" data-a="confirmNo">Cancel</button><button class="btn pri" ${UI.confirm.danger?'style="background:var(--bad);border-color:var(--bad)"':''} data-a="confirmYes">${UI.confirm.yes}</button></div></div></div>`;
+  if(UI.toast)html+=`<div class="toast" role="status"><span class="av" style="background:var(--accent);width:32px;height:32px;border-radius:9px">${I.logo.replace('<svg','<svg width="18" height="18"')}</span><div style="flex:1;min-width:0"><div class="split"><b class="small">${UI.toast.app?'SUBWISE':''}</b><span class="xs muted">${UI.toast.app?'now':''}</span></div><b>${esc(UI.toast.title)}</b>${UI.toast.body?`<p class="small muted">${esc(UI.toast.body)}</p>`:''}</div></div>`;
+  root.innerHTML=html;
+  const _ns=root.querySelectorAll('.sheet');const ns=_ns[_ns.length-1];if(ns&&sheetKey===lastKey)ns.scrollTop=sheetScroll;render.lastKey=sheetKey;
+  if(aeId){const el=document.getElementById(aeId);if(el&&el!==document.activeElement&&(el.dataset.live!==undefined)){el.focus();try{if(selS!=null)el.setSelectionRange(selS,selE)}catch(e){}}}
+  root.querySelectorAll('canvas[data-qr]').forEach(drawQr);
+}
+function vLock(){const p=UI.pinEntry;return`<div class="lock" role="dialog" aria-modal="true"><div class="mark">${I.lock}</div><h2>${UI.settingPin?'Choose a 4-digit PIN':'Unlock to see your subscriptions'}</h2><p class="muted small">${UI.settingPin?'You’ll use it when fingerprint isn’t available.':'Amounts stay hidden until you unlock.'}</p>
+  <button class="ibtn" style="width:84px;height:84px;border-radius:28px" data-a="fingerprint" aria-label="Touch the sensor">${I.finger}</button><p class="small muted">Touch the sensor (simulated) or enter your PIN</p>
+  <div class="pin">${[0,1,2,3].map(i=>`<i class="${i<p.length?'on':''}"></i>`).join('')}</div>
+  <div class="keypad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="pinKey" data-x="${k}">${k}</button>`).join('')}</div>
+  <p class="xs muted">Locks when you leave the app · change it in Me › Privacy</p></div>`}
+function drawQr(c){const ctx=c.getContext('2d');const s=c.dataset.qr;let h=7;for(const ch of s)h=(h*131+ch.charCodeAt(0))>>>0;const n=25,sz=150/n;ctx.fillStyle='#fff';ctx.fillRect(0,0,150,150);ctx.fillStyle='#131A2B';
+  const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h/4294967296};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);if(f)continue;if(rnd()<.45)ctx.fillRect(x*sz,y*sz,sz,sz)}
+  for(const[fx,fy]of[[0,0],[n-7,0],[0,n-7]]){ctx.fillRect(fx*sz,fy*sz,7*sz,7*sz);ctx.fillStyle='#fff';ctx.fillRect((fx+1)*sz,(fy+1)*sz,5*sz,5*sz);ctx.fillStyle='#131A2B';ctx.fillRect((fx+2)*sz,(fy+2)*sz,3*sz,3*sz)}}
+
+let toastTimer=null;
+function toast(title,body,app){UI.toast={title,body,app};clearTimeout(toastTimer);toastTimer=setTimeout(()=>{UI.toast=null;render()},app?4200:2600)}
+function commit(){save();render()}
+function push(s,y){UI.stack.push({s,y});render()}
+function confirmBox(o){UI.confirm=o;render()}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Select the text to copy','Copying isn’t allowed here')}render()}
+
+/* ---------- drafts ---------- */
+function newDraft(o={}){return Object.assign({id:null,name:'',plan:'',price:'',cur:main(),cycle:'month',anchor:td(7),startedAt:ymd(T),trialOn:false,cancelBy:'',reminders:S.settings.rem.slice(),splitOn:false,people:'',payer:'You',group:'',cat:'Other',pay:'',notes:''},o)}
+function draftFromTmpl(c){const srcCur=c.cur||'USD';const cur=c.cur?c.cur:main();const price=c.cur?c.p:round(c.p/RATES[srcCur]*RATES[main()],main());
+  return newDraft({name:c.n,plan:c.plans?c.plans[0]:(c.cy==='year'?'Yearly':'Monthly'),price:String(price),cur,cycle:c.cy||'month',cat:c.c})}
+function draftFromSub(s){return newDraft({id:s.id,name:s.name,plan:s.plan||'',price:String(s.price),cur:s.cur,cycle:s.cycle,anchor:s.trial?s.trial.ends:(nextCharge(s)?ymd(nextCharge(s)):s.anchor),startedAt:s.startedAt||'',trialOn:!!s.trial,cancelBy:s.trial?s.trial.cancelBy:(s.cancelBy||''),
+  reminders:(s.reminders||S.settings.rem).slice(),splitOn:!!s.split,people:s.split?s.split.people.filter(p=>p!=='You').join(', '):'',payer:s.split?s.split.payer:'You',group:s.split?s.split.group||'':'',cat:s.cat,pay:s.pay||'',notes:s.notes||''})}
+function saveDraft(){const d=UI.draft;const price=parseFloat(String(d.price).replace(/,/g,''));
+  if(!d.name.trim()){toast('Add a name first');render();return}if(isNaN(price)||price<0){toast('Add a price','Use a number like 9.99');render();return}
+  let s=d.id?sub(d.id):null;const isNew=!s;if(!s){s={id:nid()};S.subs.push(s)}
+  const oldPrice=s.price;
+  Object.assign(s,{name:d.name.trim(),plan:d.plan,price,cur:d.cur,cycle:d.cycle,anchor:d.anchor||td(7),startedAt:d.startedAt||ymd(T),cat:d.cat,pay:d.pay,notes:d.notes,reminders:d.reminders.slice()});
+  if(!isNew&&oldPrice!=null&&Math.abs(oldPrice-price)>0.001){s.history=s.history||[];s.history.push({date:ymd(T),from:oldPrice,to:price})}
+  s.trial=d.trialOn?{ends:s.anchor,cancelBy:d.cancelBy||ymd(addD(P(s.anchor),-1)),days:s.trial?.days||Math.max(1,dd(P(s.startedAt),P(s.anchor)))}:null;
+  if(!d.trialOn&&d.cancelBy)s.cancelBy=d.cancelBy;
+  if(d.splitOn){const others=d.people.split(',').map(x=>x.trim()).filter(Boolean);let people=['You',...others];
+    if(d.group&&!others.length){const g=S.groups.find(g=>g.id===d.group);if(g)people=g.members.map(m=>m.n)}
+    const old=s.split||{};s.split={people,mode:old.mode||'equal',amounts:old.amounts||{},payer:people.includes(d.payer)?d.payer:'You',rotate:!!old.rotate,group:d.group||'',paid:old.paid||{}}}
+  else s.split=null;
+  UI.stack.pop();UI.draft=null;
+  if(isNew&&UI.tab==='add'){UI.tab='subs';UI.seg='all'}
+  save();toast(isNew?'Added '+s.name:'Saved',s.trial?'Trial alert set for '+fs(P(s.trial.cancelBy)):'');render()}
+
+/* ---------- sms parsing ---------- */
+const SMS_SAMPLE=`Your Visa card ending 42 was charged USD 20.00 at OPENAI *CHATGPT SUBSCR on 21-10-26.
+
+bKash: You have paid Tk 99.00 to CHORKI. Fee Tk 0.00. TrxID 9KX2LMN on 22/10/2026
+
+Txn alert: INR 149.00 debited from A/c XX1234 for DISNEY+ HOTSTAR on 20-Oct-26.
+
+Purchase of $13.99 at GOOGLE *YouTubePremium approved, card ••42, Oct 12.`;
+function parseSms(text){
+  const blocks=text.split(/\n\s*\n|\n(?=[A-Za-z]+:)/).map(x=>x.trim()).filter(Boolean);const out=[];
+  const curMap=[[/(BDT|Tk\.?|৳)/i,'BDT'],[/(INR|Rs\.?|₹)/i,'INR'],[/(EUR|€)/i,'EUR'],[/(GBP|£)/i,'GBP'],[/(CAD|CA\$)/i,'CAD'],[/(AUD|A\$)/i,'AUD'],[/(USD|US\$|\$)/i,'USD']];
+  for(const b of blocks){
+    const m=b.match(/(BDT|Tk\.?|৳|INR|Rs\.?|₹|EUR|€|GBP|£|CAD|CA\$|AUD|A\$|USD|US\$|\$)\s?([\d,]+(?:\.\d{1,2})?)/i);if(!m)continue;
+    const cur=(curMap.find(([r])=>r.test(m[1]))||[0,'USD'])[1];const price=parseFloat(m[2].replace(/,/g,''));
+    const low=b.toLowerCase();let c=CAT.find(c=>low.includes(c.n.toLowerCase()))||CAT.find(c=>(c.alias||[]).some(a=>low.includes(a))||low.replace(/\s/g,'').includes(c.n.toLowerCase().replace(/\s/g,'')));
+    let name=c?c.n:((b.match(/\b(?:at|to)\s+([A-Z][A-Z0-9 .*+&-]{2,30})/)||[])[1]||'Unknown merchant').replace(/\s+(on|for)\b.*$/i,'').trim();
+    let date=ymd(T);const dm=b.match(/(\d{1,2})[-/](\d{1,2}|[A-Za-z]{3})[-/](\d{2,4})/);
+    if(dm){let[_,d1,mo,yr]=dm;yr=+yr<100?2000+ +yr:+yr;const mi=isNaN(+mo)?['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(mo.toLowerCase().slice(0,3)):+mo-1;if(mi>=0)date=ymd(new Date(yr,mi,+d1))}
+    else{const dm2=b.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s(\d{1,2})/i);if(dm2){const mi=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(dm2[1].toLowerCase());let d=new Date(T.getFullYear(),mi,+dm2[2]);if(d>T)d=new Date(T.getFullYear()-1,mi,+dm2[2]);date=ymd(d)}}
+    const dup=S.subs.some(s=>active(s)&&c&&s.name.toLowerCase().startsWith(c.n.toLowerCase().split(' ')[0].toLowerCase()));
+    out.push({name,price,cur,date,known:!!c,cat:c?c.c:'Other',cycle:c&&c.cy||'month',dup});
+  }
+  return out;
+}
+
+/* ---------- actions ---------- */
+const A={
+ startDemo(){S=demoData();UI.tab='home';UI.stack=[];UI.calMonth=ym(T);UI.selDay=ymd(T);commit()},
+ startFresh(){S=null;UI.onb={step:1,cur:'USD',allowance:'',picked:{},chip:'All',q:'',rows:{},checks:{notif:false,alarms:false,battery:false},rem:[3,0],time:'09:00',digest:true,brand:'Samsung'};
+   S=null;render.preOnb=true;renderOnb()},
+ onbBack(){if(UI.onb.step>1){UI.onb.step--;renderOnb()}else{UI.onb=null;S=load2();render()}},
+ onbCur(el){UI.onb.cur=el.dataset.x;renderOnb()},
+ onbNext(){UI.onb.step++;window.scrollTo(0,0);renderOnb()},
+ onbSkipAllow(){UI.onb.allowance='';UI.onb.step=2;renderOnb()},
+ onbChip(el){UI.onb.chip=el.dataset.x;renderOnb()},
+ onbPick(el){const n=el.dataset.x;UI.onb.picked[n]=!UI.onb.picked[n];renderOnb()},
+ onbTrial(el){const r=UI.onb.rows[el.dataset.x];r.trial=!r.trial;renderOnb()},
+ onbRem(el){remToggle(UI.onb.rem,el.dataset.x);renderOnb()},
+ onbDigest(){UI.onb.digest=!UI.onb.digest;renderOnb()},
+ onbFinish(){S=freshData(UI.onb);UI.onb=null;UI.tab='home';UI.stack=[];UI.calMonth=ym(T);UI.selDay=ymd(T);save();toast('You’re set up',S.subs.length?S.subs.length+' subscriptions on your calendar':'Add your first subscription with +');render()},
+ fixCheck(el){const k=el.dataset.x;if(UI.onb){UI.onb.checks[k]=true;renderOnb()}else{S.settings.checks[k]=true;commit()}},
+ testRem(){const s=S?S.subs.find(inTrial)||S.subs.find(counted):null;toast(s?`${s.name} ${inTrial(s)?'trial ends soon':'renews soon'}`:'Test reminder',s?(inTrial(s)?'Cancel by '+fs(P(s.trial.cancelBy))+' to skip '+num(s.price,s.cur)+'.':num(s.price,s.cur)+' · '+cycleWord(s)):'Reminders are working on this phone.',true);UI.onb?renderOnb():render()},
+ setTab(el){UI.tab=el.dataset.x;if(el.dataset.y)UI.seg=el.dataset.y;UI.stack=[];window.scrollTo(0,0);render()},
+ push(el){if(el.dataset.x==='break')UI.brk=null;if(el.dataset.x==='scan')UI.scan=null;if(el.dataset.x==='sms')UI.sms=null;push(el.dataset.x,el.dataset.y)},
+ back(){UI.stack.pop();render()},
+ hide(){S.settings.hide=!S.settings.hide;commit()},
+ calMode(el){UI.calMode=el.dataset.x;render()},
+ calNav(el){const[y,m]=UI.calMonth.split('-').map(Number);const d=addM(new Date(y,m-1,1),+el.dataset.x);UI.calMonth=ym(d);UI.selDay=ym(d)===ym(T)?ymd(T):ymd(d);render()},
+ selDay(el){UI.selDay=el.dataset.x;render()},
+ seg(el){UI.seg=el.dataset.x;render()},
+ filter(el){UI.filter=el.dataset.x;render()},
+ insMode(el){UI.insMode=el.dataset.x;render()},
+ allowMode(el){UI.allowMode=el.dataset.x;render()},
+ theme(el){S.settings.theme=el.dataset.x;commit()},
+ setToggle(el){S.settings[el.dataset.x]=!S.settings[el.dataset.x];commit()},
+ setRem(el){remToggle(S.settings.rem,el.dataset.x);commit()},
+ setLock(){if(S.settings.lock){S.settings.lock=false;commit();return}UI.pinEntry='';UI.settingPin=true;S.settings.lock=true;UI.locked=true;toast('Choose a 4-digit PIN');render()},
+ lockNow(){UI.locked=true;UI.pinEntry='';render()},
+ fingerprint(){UI.locked=false;UI.pinEntry='';if(UI.settingPin){UI.settingPin=false;S.settings.lock=false;toast('Pick a PIN first');commit();return}toast('Unlocked');render()},
+ pinKey(el){const k=el.dataset.x;if(k==='⌫'){UI.pinEntry=UI.pinEntry.slice(0,-1);render();return}UI.pinEntry+=k;
+   if(UI.pinEntry.length===4){if(UI.settingPin){S.settings.pin=UI.pinEntry;UI.settingPin=false;UI.locked=false;UI.pinEntry='';toast('App lock is on','Your PIN is set');commit();return}
+     if(UI.pinEntry===S.settings.pin){UI.locked=false;UI.pinEntry='';render();return}UI.pinEntry='';toast('Wrong PIN','Try again')}render()},
+ signIn(){S.settings.signedIn=true;toast('Signed in (simulated)','Shared groups can sync now');commit()},
+ signOut(){S.settings.signedIn=false;commit()},
+ askFresh(){confirmBox({title:'Start fresh?',text:'This clears the example data and walks you through setup with your own subscriptions.',yes:'Start fresh',act:()=>A.startFresh()})},
+ askDemo(){confirmBox({title:'Load example data?',text:'This replaces your subscriptions with the example set. Export a backup first if you want to keep yours.',yes:'Load examples',danger:true,act:()=>A.startDemo()})},
+ askDelete(){confirmBox({title:'Delete all data?',text:'Every subscription, group and setting on this device will be removed. This can’t be undone.',yes:'Delete everything',danger:true,act:()=>{S=null;UI.stack=[];UI.tab='home';save();render()}})},
+ confirmNo(){UI.confirm=null;render()},
+ confirmYes(){const f=UI.confirm.act;UI.confirm=null;f()},
+ applyHike(el){const s=sub(el.dataset.x);const h=hikeFor(s);s.history=s.history||[];s.history.push({date:ymd(T),from:s.price,to:h.to});s.price=h.to;toast('Price updated',s.name+' is now '+num(h.to,s.cur));commit()},
+ dismissHike(el){S.hikeDismissed.push(el.dataset.x);commit()},
+ newForm(){UI.draft=newDraft();push('form')},
+ tmpl(el){const c=catOf(el.dataset.x);UI.draft=draftFromTmpl(c);if(c.share)UI.draft.splitOn=false;push('form')},
+ newShared(){UI.draft=newDraft({splitOn:true,cat:'Entertainment'});push('form')},
+ editSub(el){UI.draft=draftFromSub(sub(el.dataset.x));push('form')},
+ draftSet(el){UI.draft[el.dataset.x]=el.dataset.y;render()},
+ draftToggle(el){UI.draft[el.dataset.x]=!UI.draft[el.dataset.x];render()},
+ draftRem(el){remToggle(UI.draft.reminders,el.dataset.x,true);render()},
+ draftGroup(el){UI.draft.group=UI.draft.group===el.dataset.x?'':el.dataset.x;if(UI.draft.group){const g=S.groups.find(g=>g.id===UI.draft.group);UI.draft.people=g.members.filter(m=>m.n!=='You').map(m=>m.n).join(', ')}render()},
+ saveSub(){saveDraft()},
+ askDel(el){const s=sub(el.dataset.x);confirmBox({title:'Delete '+esc(s.name)+'?',text:'It disappears from your calendar, totals and history. If you cancelled it, use “I cancelled it” instead so your savings count.',yes:'Delete',danger:true,act:()=>{S.subs=S.subs.filter(x=>x!==s);UI.stack=UI.stack.filter(st=>st.y!==s.id);toast('Deleted');commit()}})},
+ remindCancel(el){const s=sub(el.dataset.x);s.cancelBy=el.dataset.y;toast('Reminder set','We’ll remind you on '+fd(P(el.dataset.y)));commit()},
+ cancelled(el){const s=sub(el.dataset.x);const wasTrial=inTrial(s);s.status='cancelled';s.endedAt=ymd(T);
+   const amt=monthlyMine(s);if(wasTrial){S.endedTrials.push({name:s.name,outcome:'cancelled',date:ymd(T),saved:amt});addSaving(amt,'Cancelled '+s.name+' trial in time')}else addSaving(amt,'Cancelled '+s.name+' (first month)');
+   UI.stack=UI.stack.filter(st=>!(st.s==='guide'&&st.y===s.id));if(UI.stack.length&&UI.stack[UI.stack.length-1].s==='audit'){UI.audit=UI.audit}
+   toast('Nice. '+money(amt)+'/mo saved',wasTrial?'Trial beaten':'Added to your savings goal');commit()},
+ reactivate(el){const s=sub(el.dataset.x);s.status='active';s.endedAt=null;s.trial=null;commit()},
+ keepTrial(el){const s=sub(el.dataset.x);S.endedTrials.push({name:s.name,outcome:'kept',date:ymd(T)});s.trial=null;UI.dismissed['tr'+s.id]=1;toast('Kept '+s.name,'It moves to your regular subscriptions');commit()},
+ pauseFor(el){UI.brk=null;push('break');const id=el.dataset.x;if(UI.brk){for(const k in UI.brk.pick)UI.brk.pick[k]=false;UI.brk.pick[id]=true;render()}},
+ splitIt(el){const s=sub(el.dataset.x);if(!s.split){s.split={people:['You'],mode:'equal',amounts:{},payer:'You',rotate:false,group:'',paid:{}};save()}push('split',s.id)},
+ splitMode(el){const s=sub(UI.stack[UI.stack.length-1].y);s.split.mode=el.dataset.x;commit()},
+ markPaid(el){const s=sub(el.dataset.x);const p=el.dataset.y;const pm=paidMap(s);pm[p]=!pm[p];
+   if(pm[p]&&s.split.group){const g=S.groups.find(g=>g.id===s.split.group);if(g){g.feed=g.feed||[];g.feed.unshift({t:ymd(T),m:`${p==='You'?'You':p} marked ${s.name.split(' ')[0]} as paid`})}}
+   if(pm[p])toast(p==='You'?'Marked as paid':p+' marked as paid');commit()},
+ nudge(el){const s=sub(el.dataset.x);const p=el.dataset.y;const h=S.settings.payHandle;copyText(`Hey ${p}, your share of ${s.name} for ${T.toLocaleDateString('en-US',{month:'long'})} is ${num(personAmt(s,p),s.cur)}.${h?' You can send it to '+h+'.':''} Thanks!`)},
+ addPerson(el){const s=sub(el.dataset.x);const n=(UI.addPerson||'').trim();if(!n)return;if(!s.split.people.includes(n))s.split.people.push(n);UI.addPerson='';commit()},
+ unsplit(el){const s=sub(el.dataset.x);s.split=null;UI.stack.pop();commit()},
+ syncGroup(el){const g=S.groups.find(g=>g.id===el.dataset.x);g.synced=true;S.settings.signedIn=true;toast('Group synced (simulated)');commit()},
+ unsyncGroup(el){const g=S.groups.find(g=>g.id===el.dataset.x);g.synced=false;commit()},
+ addMember(el){const g=S.groups.find(g=>g.id===el.dataset.x);const n=(UI.addMember||'').trim();if(!n)return;g.members.push({n,s:'Invited'});UI.addMember='';commit()},
+ newGroup(el){const s=el.dataset.x?sub(el.dataset.x):null;UI.ngSub=s?s.id:'';UI.ngName=s?s.name.split(' ')[0]+' group':'';UI.ngPeople=s&&s.split?s.split.people.filter(p=>p!=='You').join(', '):'';push('newGroup')},
+ createGroup(){const name=(UI.ngName||'').trim();if(!name){toast('Name the group first');render();return}
+   const people=(UI.ngPeople||'').split(',').map(x=>x.trim()).filter(Boolean);const id='g'+nid();
+   const g={id,name,synced:false,members:[{n:'You',s:'Owner'},...people.map(n=>({n,s:'Invited'}))],feed:[{t:ymd(T),m:'You created the group'}]};
+   S.groups=S.groups||[];S.groups.push(g);const s=UI.ngSub?sub(UI.ngSub):null;
+   if(s){const all=['You',...people];if(s.split){for(const p of all)if(!s.split.people.includes(p))s.split.people.push(p);s.split.group=id}else s.split={people:all,mode:'equal',amounts:{},payer:'You',rotate:false,group:id,paid:{}};g.feed.unshift({t:ymd(T),m:s.name+' added to the group'})}
+   UI.ngName=UI.ngPeople=UI.ngSub='';UI.stack.pop();toast('Group created',s?s.name+' is split with '+name:'Invite people from the group page');save();push('group',id)},
+ joinGroup(){const l=(UI.joinLink||'').trim();if(!/join\//.test(l)){toast('That doesn’t look like an invite link','It should contain /join/');render();return}const id='g'+nid();S.groups.push({id,name:'Joined group',synced:true,members:[{n:'You',s:'Joined'},{n:'Owner',s:'Owner'}],feed:[{t:ymd(T),m:'You joined the group'}]});UI.stack.pop();UI.joinLink='';push('group',id);save()},
+ copy(el){copyText(el.dataset.x)},
+ copyBackup(){copyText(JSON.stringify(S))},
+ doRestore(){try{const d=JSON.parse(UI.restoreText);if(!d||!Array.isArray(d.subs)||!d.settings)throw 0;S=d;UI.stack=[];UI.restoreText='';toast('Restored',S.subs.length+' subscriptions');commit()}catch(e){toast('That backup couldn’t be read','Paste the whole text you copied from Export backup');render()}},
+ getStudent(el){const s=sub(el.dataset.x);const x=studentFor(s);s.history=s.history||[];s.history.push({date:ymd(T),from:s.price,to:x.price});s.fullPrice=s.price;
+   s.price=s.cur==='USD'?x.price:round(conv(x.price,'USD')/RATES[main()]*RATES[s.cur],s.cur);s.onStudent=true;s.reverify=ymd(addM(T,12));s.plan='Student';addSaving(x.save,'Switched '+s.name+' to student price (yearly)');toast('Student price saved','Saves '+M(x.save)+' a year');commit()},
+ brkLabel(el){UI.brk.label=el.dataset.x;render()},
+ brkPick(el){UI.brk.pick[el.dataset.x]=!UI.brk.pick[el.dataset.x];render()},
+ saveBreak(){const b=UI.brk;const from=addD(P(b.end),1),to=addD(P(b.start),-1);const chosen=S.subs.filter(s=>b.pick[s.id]&&!s.split&&occurrences(s,from,to).length);
+   const saved=chosen.reduce((a,s)=>a+occurrences(s,from,to).length*conv(s.price,s.cur),0);
+   for(const s of chosen){s.pauses=s.pauses||[];s.pauses.push({from:ymd(from),to:ymd(to)})}
+   if(b.label!=='Exam period'){S.settings.termEnd=b.end;S.settings.termStart=b.start}
+   S.breakPlans=S.breakPlans||[];S.breakPlans.push({label:b.label,from:ymd(from),to:ymd(to),names:chosen.map(s=>s.name),ids:chosen.map(s=>s.id),saved});addSaving(saved,b.label+' plan: '+chosen.length+' paused');
+   toast('Plan saved','Reminder to cancel on '+fs(P(b.end)));commit()},
+ delBreak(el){const p=S.breakPlans[+el.dataset.x];for(const id of p.ids||[]){const s=sub(id);if(s&&s.pauses)s.pauses=s.pauses.filter(x=>!(x.from===p.from&&x.to===p.to))}
+   S.savings=S.savings.filter(x=>!(x.why.startsWith(p.label+' plan')&&Math.abs(x.amt-p.saved)<0.01));S.breakPlans.splice(+el.dataset.x,1);commit()},
+ sampleScan(){UI.scan.img='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260"><rect width="200" height="260" rx="14" fill="#f4f6fa"/><rect x="16" y="20" width="120" height="12" rx="6" fill="#c9d1e0"/><rect x="16" y="56" width="168" height="40" rx="8" fill="#fff"/><rect x="16" y="104" width="168" height="40" rx="8" fill="#fff"/><rect x="16" y="152" width="168" height="40" rx="8" fill="#fff"/><text x="26" y="81" font-family="sans-serif" font-size="12" fill="#333">Canva Pro  €11.99</text><text x="26" y="129" font-family="sans-serif" font-size="12" fill="#333">Duolingo  $59.99/yr</text><text x="26" y="177" font-family="sans-serif" font-size="12" fill="#333">Spotify  $5.99</text></svg>');render()},
+ runScan(){UI.scan.busy=true;render();setTimeout(()=>{UI.scan.busy=false;
+   const picks=[{name:'Canva Pro',price:11.99,cur:'EUR',cycle:'month',anchor:td(16),trial:true},{name:'Duolingo Super',price:59.99,cur:'USD',cycle:'year',anchor:td(97)},{name:'Spotify',price:5.99,cur:'USD',cycle:'month',anchor:td(2)},{name:'Crunchyroll',price:7.99,cur:'USD',cycle:'month',anchor:td(9)},{name:'Grammarly Premium',price:12,cur:'USD',cycle:'month',anchor:td(19)}];
+   const tracked=n=>S.subs.some(s=>active(s)&&s.name.toLowerCase().startsWith(n.toLowerCase().split(' ')[0]));
+   let res=picks.map(p=>({...p,dup:tracked(p.name),on:!tracked(p.name)}));const fresh=res.filter(r=>!r.dup).slice(0,2);const dup=res.filter(r=>r.dup).slice(0,1);res=[...fresh,...dup];
+   UI.scanRes=res;UI.stack.push({s:'scanResults'});render()},900)},
+ scanTick(el){const r=UI.scanRes[+el.dataset.x];r.on=!r.on;render()},
+ scanEdit(el){const r=UI.scanRes[+el.dataset.x];UI.draft=newDraft({name:r.name,price:String(r.price),cur:r.cur,cycle:r.cycle,anchor:r.anchor,trialOn:!!r.trial,cat:(catOf(r.name)||{}).c||'Other'});r.on=false;r.edited=true;push('form')},
+ scanAdd(){const add=UI.scanRes.filter(r=>r.on&&!r.dup);for(const r of add){S.subs.push({id:nid(),name:r.name,plan:'',price:r.price,cur:r.cur,cycle:r.cycle,anchor:r.anchor,cat:(catOf(r.name)||{}).c||'Other',startedAt:ymd(T),trial:r.trial?{ends:r.anchor,cancelBy:ymd(addD(P(r.anchor),-1)),days:30}:null})}
+   UI.stack=[];UI.tab='subs';UI.seg='all';toast('Added '+add.length+' subscription'+(add.length===1?'':'s'));commit()},
+ scanAgain(){UI.stack.pop();UI.scan={img:null,busy:false};render()},
+ sampleSms(){UI.sms.text=SMS_SAMPLE;render()},
+ parseSms(){UI.sms.res=parseSms(UI.sms.text||'');render()},
+ smsAdd(el){const r=UI.sms.res[+el.dataset.x];UI.draft=newDraft({name:r.name,price:String(r.price),cur:r.cur,cycle:r.cycle,anchor:ymd(r.cycle==='year'?addM(P(r.date),12):addM(P(r.date),1)),startedAt:r.date,cat:r.cat});r.dup=true;push('form')},
+ dismissN(el){UI.dismissed[el.dataset.x]=1;render()},
+ snooze(el){UI.dismissed[el.dataset.x]=1;toast('Snoozed','We’ll remind you tomorrow');render()},
+ usage(el){const s=sub(el.dataset.x);s.usage=s.usage||{};s.usage[ym(T)]=el.dataset.y;commit()},
+ startAudit(){UI.audit=0;push('audit')},
+ auditNext(){UI.audit++;render()},
+ auditPause(el){UI.audit++;UI.brk=null;push('break');for(const k in UI.brk.pick)UI.brk.pick[k]=false;UI.brk.pick[el.dataset.x]=true;render()},
+ goalFromWrap(){if(!S.settings.goal)S.settings.goal={name:'Next year',target:0};push('goal')},
+};
+function remToggle(arr,x,isDraft){if(x==='custom'){confirmBoxCustom(arr);return}const v=+x;const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v)}
+function confirmBoxCustom(arr){UI.confirm={title:'Custom reminder',text:`<label class="field"><span>Days before the charge</span><input class="inp num" id="cust-days" inputmode="numeric" value="14" data-bind="ui.custDays"></label>`,yes:'Add',act:()=>{const v=parseInt(UI.custDays??'14',10);if(v>0&&v<=60&&!arr.includes(v))arr.push(v);UI.custDays=null;save();UI.onb?renderOnb():render()}};UI.custDays='14'}
+function renderOnb(){render()}
+function load2(){load();return S}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
+function setPath(path,val){const parts=path.split('.');const rootK=parts.shift();let o=rootK==='draft'?UI.draft:rootK==='set'?S.settings:rootK==='onb'?UI.onb:rootK==='brk'?UI.brk:rootK==='sms'?UI.sms:UI;
+  for(let i=0;i<parts.length-1;i++){o=o[parts[i]]=o[parts[i]]||{}}o[parts[parts.length-1]]=val}
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.bind){let v=el.value;if(el.dataset.num!==undefined)v=v===''?0:parseFloat(v)||0;setPath(el.dataset.bind,v);if(el.dataset.live!==undefined)render()}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.bind){if(el.dataset.bind.startsWith('set.'))save();if(el.dataset.rr!==undefined)render();return}
+  if(el.dataset.a2==='splitPayer'){const s=sub(el.dataset.x);if(el.value==='__rotate'){s.split.rotate=true}else{s.split.rotate=false;s.split.payer=el.value}commit();return}
+  if(el.dataset.a2==='splitAmt'){const s=sub(el.dataset.x);s.split.amounts[el.dataset.y]=parseFloat(el.value)||0;commit();return}
+  if(el.id==='scan-file'||el.id==='scan-cam'){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{UI.scan.img=r.result;render()};r.readAsDataURL(f);return}
+  if(el.id==='rs-file'){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{UI.restoreText=String(r.result);render()};r.readAsText(f);return}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.settings.lock&&S.settings.pin){UI.locked=true;UI.pinEntry=''}});
+
+/* ---------- boot ---------- */
+load();
+if(S&&S.settings&&S.settings.lock&&S.settings.pin)UI.locked=true;
+render();
+})();
+</script>
