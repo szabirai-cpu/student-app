@@ -11,6 +11,7 @@ npm install
 npm run dev        # local dev server
 npm run build      # production build into dist/
 npm run preview    # serve the production build (to test install and offline)
+npm test           # unit tests for the subscription rules (src/lib)
 ```
 
 ## Build plan
