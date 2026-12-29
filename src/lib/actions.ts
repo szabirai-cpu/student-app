@@ -1,7 +1,7 @@
 // State changes for part 2 screens: cancel, keep a trial, switch to a student price, break plans.
 // Each takes the state and returns a new one, so they are easy to test.
 import { addDays, addMonths, daysBetween, parseISO, toISO } from './dates'
-import { convert, roundFor, SAMPLE_RATES } from './money'
+import { convert, roundFor, activeRates } from './money'
 import { inTrial, isCounted, monthEvents, monthlyYours, occurrences, studentOffer, totalMonthlyYours, type Ctx } from './subs'
 import type { AppState, BreakPlan } from './state'
 import type { Subscription } from './types'
@@ -45,7 +45,7 @@ export function switchToStudent(st: AppState, id: string, ctx: Ctx): { state: Ap
   const s = st.subs.find((x) => x.id === id)
   const offer = s && studentOffer(s, ctx)
   if (!s || !offer) return { state: st, save: 0 }
-  const price = s.cur === 'USD' ? offer.price : roundFor(convert(offer.price, 'USD', s.cur, ctx.rates ?? SAMPLE_RATES), s.cur)
+  const price = s.cur === 'USD' ? offer.price : roundFor(convert(offer.price, 'USD', s.cur, ctx.rates ?? activeRates()), s.cur)
   const date = toISO(ctx.today)
   const next: Subscription = {
     ...s, history: [...(s.history ?? []), { date, from: s.price, to: price }], fullPrice: s.price, price,
@@ -58,7 +58,7 @@ export function switchToStudent(st: AppState, id: string, ctx: Ctx): { state: Ap
 /** How much your student prices go up by each month after graduating. */
 export const graduationIncrease = (subs: Subscription[], ctx: Ctx) =>
   subs.filter((s) => s.onStudent && s.status !== 'cancelled')
-    .reduce((a, s) => a + convert((s.fullPrice ?? s.price) - s.price, s.cur, ctx.currency, ctx.rates ?? SAMPLE_RATES) * (s.cycle === 'year' ? 1 / 12 : s.cycle === 'week' ? 52 / 12 : 1), 0)
+    .reduce((a, s) => a + convert((s.fullPrice ?? s.price) - s.price, s.cur, ctx.currency, ctx.rates ?? activeRates()) * (s.cycle === 'year' ? 1 / 12 : s.cycle === 'week' ? 52 / 12 : 1), 0)
 
 // ---------- break planner ----------
 
@@ -87,7 +87,7 @@ export function breakSavings(rows: BreakRow[], picked: Set<string>, ctx: Ctx) {
   return {
     chosen,
     skips: chosen.reduce((a, r) => a + r.charges.length, 0),
-    saved: chosen.reduce((a, r) => a + r.charges.length * convert(r.sub.price, r.sub.cur, ctx.currency, ctx.rates ?? SAMPLE_RATES), 0),
+    saved: chosen.reduce((a, r) => a + r.charges.length * convert(r.sub.price, r.sub.cur, ctx.currency, ctx.rates ?? activeRates()), 0),
   }
 }
 

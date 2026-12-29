@@ -22,6 +22,8 @@ import { RemindersScreen } from './screens/MeScreen'
 import { useApp } from './state/AppStore'
 import { useEffect } from 'react'
 import PushSync from './components/PushSync'
+import RatesSync from './components/RatesSync'
+import RatesScreen from './screens/RatesScreen'
 import StartupAlert from './components/StartupAlert'
 import NotificationsScreen from './screens/NotificationsScreen'
 import ReminderCheckScreen from './screens/ReminderCheckScreen'
@@ -76,6 +78,7 @@ export default function App() {
           <Route path="/me/reminders" element={<RemindersScreen />} />
           <Route path="/notifications" element={<NotificationsScreen />} />
           <Route path="/me/reminder-check" element={<ReminderCheckScreen />} />
+          <Route path="/me/rates" element={<RatesScreen />} />
           <Route path="/install" element={<InstallScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -83,6 +86,7 @@ export default function App() {
       <TabBar />
       <StartupAlert />
       <PushSync />
+      <RatesSync />
       <Toast />
     </div>
   )

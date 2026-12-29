@@ -31,6 +31,7 @@ export default function MeScreen() {
       <div className="card tight">
         <label className="row"><div className="grow"><div className="t">Currency</div><div className="s">Totals convert to this</div></div>
           <select id="me-cur" className="inp auto" value={st.cur} onChange={(e) => updateSettings({ cur: e.target.value as Currency })}>{CURRENCIES.map((c) => <option key={c} value={c}>{c} · {CURRENCY_NAME[c]}</option>)}</select></label>
+        <Row title="Exchange rates" sub={state.rates ? `Live · updated ${new Date(state.rates.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : 'Sample rates until you’re online'} onClick={() => navigate('/me/rates')} chevron />
         <Row title="Monthly allowance" sub="Edit, per-semester view, cap alert" right={<span className="small muted">{st.allowance ? money(st.allowance) : 'Not set'}</span>} onClick={() => navigate('/allowance')} chevron />
         <label className="row wrap"><div className="grow"><div className="t">Your payment handle</div><div className="s">Added to nudge messages (bKash, UPI, PayPal…)</div></div>
           <input id="me-pay" className="inp date" placeholder="bKash 01…" defaultValue={st.payHandle} onBlur={(e) => updateSettings({ payHandle: e.target.value.trim() })} /></label>
@@ -77,7 +78,7 @@ export default function MeScreen() {
         <Row title="Backup, restore and calendar export" />
         <Row title="App lock with fingerprint or PIN" />
       </div>
-      <p className="small muted center">Subwise · exchange rates are fixed samples for now · no data leaves this device</p>
+      <p className="small muted center">Subwise · your subscriptions stay on this device</p>
     </Screen>
   )
 }

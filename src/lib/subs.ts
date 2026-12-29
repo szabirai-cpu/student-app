@@ -1,12 +1,12 @@
 // Subscription rules: when charges happen, what they cost per month, and who owes what.
 // Every function takes the date to treat as today, so the rules are testable.
 import { addDays, addMonths, daysBetween, parseISO, toISO, toYM } from './dates'
-import { convert, type Currency, type Rates, SAMPLE_RATES } from './money'
+import { convert, type Currency, type Rates, activeRates } from './money'
 import { catalogFor } from './catalog'
 import type { Subscription } from './types'
 
 export interface Ctx { today: Date; currency: Currency; rates?: Rates }
-const conv = (amount: number, from: Currency, ctx: Ctx) => convert(amount, from, ctx.currency, ctx.rates ?? SAMPLE_RATES)
+const conv = (amount: number, from: Currency, ctx: Ctx) => convert(amount, from, ctx.currency, ctx.rates ?? activeRates())
 
 // ---------- charge dates ----------
 

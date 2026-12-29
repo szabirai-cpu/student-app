@@ -101,7 +101,7 @@ export default function SubForm() {
               <input id="f-price" className="inp" inputMode="decimal" value={d.price} onChange={(e) => set('price', e.target.value)} aria-label="Price" />
               <select id="f-cur" className="inp narrow" value={d.cur} onChange={(e) => set('cur', e.target.value as Currency)} aria-label="Currency">{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
             </div>
-            {d.cur !== main && !Number.isNaN(priceNum) && <span className="small muted">≈ {money(convert(priceNum, d.cur, main))} at today’s rate. Totals use your currency ({main}).</span>}
+            {d.cur !== main && !Number.isNaN(priceNum) && <span className="small muted">≈ {money(convert(priceNum, d.cur, main))} at {state.rates ? 'today’s' : 'a sample'} rate. Totals use your currency ({main}).</span>}
           </div>
           <div className="grid2">
             <label className="field"><span>Repeats</span><select id="f-cycle" className="inp" value={d.cycle} onChange={(e) => set('cycle', e.target.value as Cycle)}><option value="month">Every month</option><option value="year">Every year</option><option value="week">Every week</option></select></label>
