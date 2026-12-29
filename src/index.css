@@ -227,3 +227,8 @@ span.meter { display: block; }
 .card.center { text-align: center; align-items: center; }
 .seg.flat button { white-space: nowrap; }
 .link.muted { color: var(--muted); padding: 0; }
+
+/* Step 5 part 1 */
+.ibtn.bell { position: relative; }
+.badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--bg); }
+.inline-icon svg { width: 16px; height: 16px; vertical-align: -3px; }

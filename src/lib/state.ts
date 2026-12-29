@@ -37,6 +37,8 @@ export interface AppState {
   savings: Saving[]
   hikeDismissed: string[]
   breakPlans: BreakPlan[]
+  /** In-app alerts hidden by the user: alert id → hidden until this date (inclusive). */
+  dismissed: Record<string, ISODate>
 }
 
 export function newId(): string {
@@ -84,7 +86,7 @@ export function demoState(today: Date): AppState {
     ],
     endedTrials: [{ name: 'Disney+', outcome: 'cancelled', date: td(-52), saved: 13.99 }, { name: 'Spotify Premium', outcome: 'kept', date: td(-330), note: 'now Student plan' }],
     savings: [{ date: td(-52), amt: 13.99, why: 'Cancelled Disney+ trial in time' }, { date: td(-40), amt: 36, why: 'Spotify switched to student price (yearly)' }],
-    hikeDismissed: [], breakPlans: [],
+    hikeDismissed: [], breakPlans: [], dismissed: {},
   }
 }
 
@@ -114,5 +116,15 @@ export function freshState(o: OnboardingAnswers, today: Date): AppState {
     if (row?.trial) sub.trial = { ends: anchor, cancelBy: toISO(addDays(parseISO(anchor), -1)), days: 30 }
     return sub
   })
-  return { mode: 'fresh', settings, subs, groups: [], endedTrials: [], savings: [], hikeDismissed: [], breakPlans: [] }
+  return { mode: 'fresh', settings, subs, groups: [], endedTrials: [], savings: [], hikeDismissed: [], breakPlans: [], dismissed: {} }
+}
+
+/** Fills in fields added after a state was first saved, so older saved data keeps working. */
+export function normalizeState(s: AppState): AppState {
+  const d = defaultSettings()
+  return {
+    ...s,
+    settings: { ...d, ...s.settings, checks: { ...d.checks, ...(s.settings?.checks ?? {}) }, goal: { ...d.goal, ...(s.settings?.goal ?? {}) } },
+    endedTrials: s.endedTrials ?? [], savings: s.savings ?? [], hikeDismissed: s.hikeDismissed ?? [], breakPlans: s.breakPlans ?? [], dismissed: s.dismissed ?? {},
+  }
 }
