@@ -74,7 +74,6 @@ export default function MeScreen() {
       )}
       <p className="label">Coming in later steps</p>
       <div className="card tight">
-        <Row title="Reminders with the app closed" sub="Push server, next part of step 5" />
         <Row title="Backup, restore and calendar export" />
         <Row title="App lock with fingerprint or PIN" />
       </div>

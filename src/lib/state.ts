@@ -22,6 +22,8 @@ export interface Settings {
   payHandle: string
   grad: ISODate | ''
   reverifyRemind: boolean
+  /** Reminders with the app closed, through the reminder server. */
+  push: boolean
 }
 
 export interface EndedTrial { name: string; outcome: 'cancelled' | 'kept'; date: ISODate; saved?: number; note?: string }
@@ -49,7 +51,7 @@ export function defaultSettings(): Settings {
   return {
     cur: 'USD', allowance: 0, cap: 20, rem: [3, 0], time: '09:00', digest: true, lock: false, hide: false, theme: 'system',
     checks: { notif: false, alarms: false, battery: false }, brand: 'Samsung',
-    termEnd: '', termStart: '', goal: { name: '', target: 0 }, payHandle: '', grad: '', reverifyRemind: true,
+    termEnd: '', termStart: '', goal: { name: '', target: 0 }, payHandle: '', grad: '', reverifyRemind: true, push: false,
   }
 }
 
