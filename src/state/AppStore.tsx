@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { db, requestPersistentStorage } from '../lib/db'
 import { forgetDevice } from '../lib/push'
 import { today } from '../lib/dates'
-import { formatMoney, type Currency } from '../lib/money'
+import { formatMoney, setActiveRates, type Currency } from '../lib/money'
 import { demoState, freshState, type AppState, type OnboardingAnswers, type Settings } from '../lib/state'
 import type { Ctx as LogicCtx } from '../lib/subs'
 import type { Subscription } from '../lib/types'
@@ -33,6 +33,8 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast | null>(null)
   const stateRef = useRef<AppState | null>(null)
   stateRef.current = state
+  // Every conversion in the app uses the saved live rates once there are any.
+  setActiveRates(state?.rates?.values)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
@@ -44,7 +46,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     return () => { alive = false }
   }, [])
 
-  const replace = useCallback(async (next: AppState) => {
+  const replace = useCallback(async (incoming: AppState) => {
+    // Keep already-fetched exchange rates when switching to example data or starting fresh.
+    const next = { ...incoming, rates: incoming.rates ?? stateRef.current?.rates ?? null }
     setState(next)
     await db.replaceAll(next)
     void requestPersistentStorage()

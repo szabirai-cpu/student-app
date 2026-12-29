@@ -1,7 +1,7 @@
 // Which reminders to send and when, and which alerts to show inside the app.
 // Part 2 of step 5 sends the schedule to a push server, so each reminder carries only a time and a short label.
 import { addDays, daysBetween, fmtDay, parseISO, toISO, type ISODate } from './dates'
-import { convert, formatMoney, SAMPLE_RATES } from './money'
+import { convert, formatMoney, activeRates } from './money'
 import { balances, inTrial, isCounted, nextCharge, occurrences, periodKey, yourPortion, type Ctx } from './subs'
 import type { AppState } from './state'
 import type { Subscription } from './types'
@@ -92,7 +92,7 @@ export function scheduleReminders(st: AppState, ctx: Ctx, now: Date, horizon = 6
       if (d.getDay() !== 0) continue
       const week = st.subs.filter((s) => isCounted(s, today)).flatMap((s) => occurrences(s, addDays(d, 1), addDays(d, 7)).map(() => s))
       if (!week.length) continue
-      const total = week.reduce((a, s) => a + convert(s.price, s.cur, settings.cur, ctx.rates ?? SAMPLE_RATES) * yourPortion(s), 0)
+      const total = week.reduce((a, s) => a + convert(s.price, s.cur, settings.cur, ctx.rates ?? activeRates()) * yourPortion(s), 0)
       add({ id: `digest:${toISO(d)}`, at: atTime(d, '20:00'), kind: 'digest',
         title: `This week: ${week.length} charge${week.length > 1 ? 's' : ''} · ${formatMoney(total, settings.cur)}`, body: [...new Set(week.map((s) => s.name.split(' ')[0]))].slice(0, 4).join(', ') })
     }

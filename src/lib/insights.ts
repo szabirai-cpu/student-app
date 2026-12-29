@@ -1,11 +1,11 @@
 // Numbers for Insights, Worth it, the savings goal and Wrapped.
 import { addMonths, parseISO, toYM } from './dates'
-import { convert, SAMPLE_RATES } from './money'
+import { convert, activeRates } from './money'
 import { inTrial, isCounted, monthEvents, monthlyFactor, monthlyYours, occurrences, usageVerdict, yourPortion, type Ctx } from './subs'
 import type { AppState } from './state'
 import type { Subscription, Usage } from './types'
 
-const conv = (v: number, cur: Subscription['cur'], ctx: Ctx) => convert(v, cur, ctx.currency, ctx.rates ?? SAMPLE_RATES)
+const conv = (v: number, cur: Subscription['cur'], ctx: Ctx) => convert(v, cur, ctx.currency, ctx.rates ?? activeRates())
 
 /** Your share for each of the next 12 months, and the heaviest one. */
 export function next12Months(subs: Subscription[], ctx: Ctx) {

@@ -3,6 +3,7 @@ import { addDays, addMonths, parseISO, toISO, toYM, type ISODate } from './dates
 import { convert, roundFor, type Currency } from './money'
 import { catalogFor } from './catalog'
 import type { Group, Subscription } from './types'
+import type { SavedRates } from './rates'
 
 export interface Settings {
   cur: Currency
@@ -41,6 +42,8 @@ export interface AppState {
   breakPlans: BreakPlan[]
   /** In-app alerts hidden by the user: alert id → hidden until this date (inclusive). */
   dismissed: Record<string, ISODate>
+  /** Last good live exchange rates, or null until the first fetch. */
+  rates: SavedRates | null
 }
 
 export function newId(): string {
@@ -88,7 +91,7 @@ export function demoState(today: Date): AppState {
     ],
     endedTrials: [{ name: 'Disney+', outcome: 'cancelled', date: td(-52), saved: 13.99 }, { name: 'Spotify Premium', outcome: 'kept', date: td(-330), note: 'now Student plan' }],
     savings: [{ date: td(-52), amt: 13.99, why: 'Cancelled Disney+ trial in time' }, { date: td(-40), amt: 36, why: 'Spotify switched to student price (yearly)' }],
-    hikeDismissed: [], breakPlans: [], dismissed: {},
+    hikeDismissed: [], breakPlans: [], dismissed: {}, rates: null,
   }
 }
 
@@ -118,7 +121,7 @@ export function freshState(o: OnboardingAnswers, today: Date): AppState {
     if (row?.trial) sub.trial = { ends: anchor, cancelBy: toISO(addDays(parseISO(anchor), -1)), days: 30 }
     return sub
   })
-  return { mode: 'fresh', settings, subs, groups: [], endedTrials: [], savings: [], hikeDismissed: [], breakPlans: [], dismissed: {} }
+  return { mode: 'fresh', settings, subs, groups: [], endedTrials: [], savings: [], hikeDismissed: [], breakPlans: [], dismissed: {}, rates: null }
 }
 
 /** Fills in fields added after a state was first saved, so older saved data keeps working. */
@@ -127,6 +130,6 @@ export function normalizeState(s: AppState): AppState {
   return {
     ...s,
     settings: { ...d, ...s.settings, checks: { ...d.checks, ...(s.settings?.checks ?? {}) }, goal: { ...d.goal, ...(s.settings?.goal ?? {}) } },
-    endedTrials: s.endedTrials ?? [], savings: s.savings ?? [], hikeDismissed: s.hikeDismissed ?? [], breakPlans: s.breakPlans ?? [], dismissed: s.dismissed ?? {},
+    endedTrials: s.endedTrials ?? [], savings: s.savings ?? [], hikeDismissed: s.hikeDismissed ?? [], breakPlans: s.breakPlans ?? [], dismissed: s.dismissed ?? {}, rates: s.rates ?? null,
   }
 }
